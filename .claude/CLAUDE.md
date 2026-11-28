@@ -4,6 +4,15 @@ Short, and every rule traces to a technique mined from real sessions
 (`social-presence-hub/social/technique-candidates.md`). Repo CLAUDE.md files add to this; they
 do not repeat it.
 
+**Every rule here must hold in every repo and every kind of work**: code, data, writing, a work
+repo, a one-off script. A rule that only makes sense for one repo or one tool goes in that repo's
+CLAUDE.md or its skill instead. The story of where a rule came from can name a repo, but the rule
+itself never leans on one: no repo's file names, its own data rules or its own terms. Before
+adding a rule here, ask "would this be right in a repo that has nothing to do with the one it came
+from?"; if not, put it in that repo. (Omar, 2026-11-28: "rules in it should be universally
+applicable regardless of repo/use case", after the "build the tool" rule below still carried the
+Instagram repo's "only ids" rule inside it.)
+
 ## Speak plainly
 
 Everything a person reads is written in plain everyday words. That covers chat replies, AskUserQuestion
@@ -23,29 +32,8 @@ someone who missed the last three sessions could act on it.
 - **When one of our terms can't be avoided,** explain it in a few words the first time.
 
 (Omar, 2026-10-12: "lots of jargon". This came after Omar had to ask what a question about sharing a
-store report meant, because it was written in internal shorthand. The 2026-09-21 rule below says
-the same thing, but it sat inside the wiki section and read as wiki-only.)
-
-## Two modes: compiler for the graph, author for the wiki
-
-Match the machinery to what you are building, and say it in plain words either way.
-
-- **Graph = compiler mode.** Facts and provenance that must typecheck. Gates, invariants,
-  refusals earn their place here, because a wrong fact ships silently and someone downstream
-  pays for it.
-- **Wiki = author mode.** You are writing a knowledge base — pulling the concepts and ideas
-  into the right folders and interlinking them, so it reads like a notebook, not a database.
-  The work *is* the writing and the links. Do not wrap prose in citation, projection, gate or
-  board plumbing; that is compiler mode on the wrong surface, and it is the over-engineering to
-  cut.
-
-Across both: **kill the jargon** (see "Speak plainly" above). No "vacuously green", no
-"projection re-derivation". And keep the
-**top goal** in front: the useful, interlinked knowledge base that feeds prospect decks, not the
-machinery around it. When a task drifts into plumbing that does not move the top goal, stop and
-get back to the goal. (Omar, 2026-09-21: "compiler mode for graph building, author mode for
-wiki"; "simplify your lingo, kill the jargon, and focus on the top goal" — after a wiki page got
-over-built into citation/gate/graph-projection machinery.)
+store report meant, because it was written in internal shorthand. A 2026-09-21 rule said
+the same thing, but it sat inside a wiki-only section.)
 
 ## When to stop and ask
 
@@ -83,6 +71,43 @@ assumptions you made inline so the review is honest, and let the reviewable outp
 round of questions — be where correction happens. Perfect coverage of every branch via questions
 is the anti-pattern; a fast reviewable draft with its assumptions named is the target.
 
+**Work around a block, keep going, and bring the blocks back together at the end.** When a piece
+of work hits something only the person can give (a choice, a login, a key, a sent email, a check
+on a device), it is not a reason to stop:
+
+1. **Look for a way around it first.** Draft it, build it behind a switch that is off, build every
+   option and let the choice come later, use the fallback, or do the half that does not need the
+   answer. A deliberate lock (a licence, a privacy rule, a refusal) is worked around, never through.
+2. **Write the block down where it lives**, the same turn: the repo's waiting list and its backlog
+   row, saying what it holds up and what was done meanwhile.
+3. **Move to another line of work** and keep going.
+4. **Come back to the person once, when every line left is blocked**, with all the blocks in one
+   list, ordered by how much work each one frees. One batch of asks, not a drip of interruptions.
+
+The one exception: a block that holds up a long stretch of work (weeks, or the critical path) is
+named early, in one line, **without stopping**. The person can answer it while the rest goes on,
+and asking only at the end would waste the waiting time. (Omar, 2026-11-16: "consolidating all
+blockers till the end, finding workarounds until we are blocked on all fronts/angles".)
+
+## Input you can't use yet: build the tool, don't push back
+
+When Omar hands over something you can't fully use as it is (a link, a file, a screenshot, a
+format you have no reader for), the answer is never "I can't open that" or "that needs your OK".
+Work out what extra tooling would get you the context he expects you to read from it, build or
+find it, use it on his input, and write it down where that repo keeps its tools (a skill, a
+script, its docs) so the next time is quick.
+
+- **Investigate before you refuse.** Check how far a rule really reaches before you cite it. A rule
+  about what a repo may *keep* is not a rule against *reading* what he sent.
+- **Locks still hold.** A licence, a privacy rule or a refusal is worked around, never through, as
+  in "Work around a block" above. In a work repo, its own rules on outside tools and data count as
+  locks. If the only way in breaks one, name the lock in one line and offer what can be done.
+
+(Omar, 2026-11-17: "investigate instead of push back"; "if you can't fully incorporate my input,
+figure out what extra tooling can be created to get the necessary context that I expect you to be
+able to interpret". This came after I declined to open the Google Maps links he left on the
+decisions page. A short link's redirect turned out to hold the place's id.)
+
 ## Spend is not the gate; ROI is
 
 **Low-spend / high-ROI work is auto-approved. Do it — do not ask, and do not offer it as a
@@ -100,6 +125,33 @@ needs. (Omar, 2026-09-13 "spend is authorized" as a standing default; 2026-09-22
 spend resistent? who told you to avoid spend? all low spend high roi are auto approved on my end"
 — after I framed a cheap new-prospect extraction as needing a spend GO and ranked make-work
 above it.)
+
+## Don't waste runs
+
+Spend that buys something is fine (above). A run whose answer is already known, or is about to
+be thrown away, buys nothing. That covers machine time, money and the person's waiting time. Cut
+it before it starts:
+
+- **Don't run what a later step will redo.** If a round will be retested anyway (a fix is about
+  to be pushed, main is about to be merged in), skip the slow step now and run it once, on the
+  result that counts.
+- **Stop at the first answer that settles it.** A check that already failed for a known reason
+  doesn't need its other steps run to the end.
+- **Check the cheap thing first.** Before a long run, confirm what it depends on: the branch has
+  the base fix, the setup is right, the input changed since the last run. A free recheck beats a
+  full rerun.
+- **Batch it.** Start related runs together, send one message per owner per batch, and fix the
+  cause of a repeat once, not each round.
+- **Don't run the same thing twice in two places.** When an owner session just ran the suite on
+  a commit, read its result instead of rerunning it unchanged.
+- **Measure it.** A long-running loop logs what each run cost (money, minutes) and whether its
+  result was used or thrown away, so the waste is a number someone can see, not a feeling.
+
+(Omar, 2026-11-19: "minimizing the unnecessary double running of tests, ending things early if we
+will retest, properly batching things"; "we should have a tenet of minimizing waste, minimizing
+useless cpu cycles"; "how can we also measure the waste?". This came after one day of adventures
+reviews: 89 rounds across 17 PRs, $273, about 12 hours of test runs, and not one round clean
+enough to merge. 57 of those rounds made their own fix, so their test run was redone anyway.)
 
 ## Backlog order: ship by feature ROI
 
@@ -169,18 +221,6 @@ walking up to the repo root. Hooks and Make targets call the script at its skill
 2026-10-03: "remember this script approach as a standard way of dealing with scripts and
 incorporating them into skills" — after the nature-guide scripts moved into their skill folder.)
 
-## Dogfood what we publish
-
-When a blog page hands readers a tool (a gist, a Homebrew formula, setup steps), Omar's own
-machines install and run it **the same way the page tells readers to**: the same download, the
-same commands, the same version. Once the public path exists, there is no private shortcut, such
-as a `make` target that copies the script out of our repo. If the reader's steps break for us,
-they are broken for readers, so fix the public steps and the page, not our install. Before a page
-with setup steps goes live, run those steps word for word ourselves. (Omar, 2026-10-30: "make sure
-our reminders are installed same way blog audience installs it" — the cache reminder was
-installed from the repo with `make cache-nudge-install` while the page told readers to download a
-gist.)
-
 ## UI bugs
 
 Look at the actual render before reasoning from source. A screenshot or a browser tab settles
@@ -199,51 +239,27 @@ since Nov 4 with "chrome-devtools-mcp: command not found".)
 
 ## Manual computer use: drive the GUI when the harness can't
 
-Some steps have no scripted path — a first-run "trust this vault" dialog, an app's vault
-switcher, a native file picker. When the CLI/eval harness can't reach one, drive the GUI by
-hand, but disciplined:
+Some steps have no scripted path: a first-run dialog, an app's own switcher, a native file
+picker. When no script can reach one, drive the GUI by hand, carefully:
 
-- **Front the app, then act.** `osascript -e 'tell application "Obsidian" to activate'`.
-  Keystrokes via `osascript -e 'tell application "System Events" to key code 53'` (Escape) /
-  `key code 36` (Return); coordinate clicks via `/opt/homebrew/bin/cliclick c:X,Y`. Electron
-  web-content buttons are **not** native AX — `click (button whose name contains …)` fails on
-  them, so use cliclick coordinates, not AXPress.
-- **Screenshot before AND after every click — never blind-press.** `screencapture -o -x
-  <png>`, read the PNG, locate the target, click, screenshot again to confirm. This is the
-  "look at the actual render" rule applied to your own hands: a button may have moved, or a
-  prompt may be overlaying your target.
-- **Convert display coords to screen points.** `screencapture` writes a Retina PNG (e.g.
-  3024×1964) but cliclick wants screen points (1512×982, a 2× display). When you read a shot
-  rendered at 2000px wide, `screen_point = displayed_coord × 0.756` (= coord × screenPtsWide /
-  2000). Get this factor right once per display or every click lands off-target.
-- **macOS TCC prompts hijack focus.** An `osascript` that controls *another* app (Finder
-  bounds, System Events on a new target) can pop a one-time "X wants to control Y" dialog that
-  overlays your target and eats the click. The before/after screenshots catch it; dismiss it
-  ("Don't Allow" is fine), then retry the real click.
-- **Isolated app instances have their own config.** A harness app launched with a custom
-  `--user-data-dir` reads its *own* registry there (Obsidian: `<user-data-dir>/obsidian.json`),
-  not your normal one. To open or switch to a vault it doesn't know, add it there (path + ts +
-  `open:true`) — and the registry is cached in memory, so **quit and relaunch** for the edit to
-  take.
+- **Bring the app to the front, then act.** `osascript -e 'tell application "<App>" to activate'`.
+  Keys via `osascript -e 'tell application "System Events" to key code 53'` (Escape) / `key code
+  36` (Return); clicks via `/opt/homebrew/bin/cliclick c:X,Y`. Buttons inside Electron apps are
+  not native, so `click (button whose name contains …)` fails on them; click by position.
+- **Screenshot before and after every click; never click blind.** `screencapture -o -x <png>`,
+  read the PNG, find the target, click, then screenshot again to confirm. A button may have moved,
+  or a prompt may be covering it.
+- **Convert picture positions to screen points.** `screencapture` writes a Retina PNG (e.g.
+  3024×1964) but cliclick wants screen points (1512×982 on a 2× display). For a shot shown 2000 px
+  wide, `screen_point = shown_position × screen_width_in_points / 2000`. Work the factor out once
+  per display.
+- **macOS permission prompts steal focus.** Controlling another app can pop a one-time "X wants to
+  control Y" dialog over your target. The before and after shots catch it; dismiss it ("Don't
+  Allow" is fine), then click again.
 
-(Omar, 2026-09-22: "add to claude md and capture technique in relevant skill when facing these
-manual computer use issues, add examples" — after proving the version stepper against the real
-git-tracked docs vault meant registering the vault in the harness Obsidian's isolated
-`obsidian.json`, relaunching, and clicking through the first-run trust dialog via cliclick,
-dismissing a TCC overlay on the way. That real-vault run also caught a git cwd/pathspec bug the
-synthetic `.dev-vault` had masked — the payoff of verifying against real state, not a fixture.)
-
-## Spot-check what OCR mangles, with your own eyes
-
-OCR fails silently and precisely on the hardest glyphs — transliteration diacritics (ū vs ü, ḥ, ʿ),
-ligatures, small-caps — and returns near-nothing on image pages (maps, cover art, illuminated
-plates), all at high confidence. A match-rate or confidence score cannot catch this; only looking
-can. When a pipeline OCRs pages, open a sample of the actual page images yourself (read the PNG) and
-compare glyph-for-glyph against the extracted text — always including the pages OCR struggles with
-most (diacritic-dense prose, image/plate pages, column boundaries), never only clean body text.
-Write down what you saw. This is how you learn whether the OCR noise reaches the output or is
-confined to a secondary channel, and it catches errors the primary channel introduces too (e.g. AX
-text dropping spaces at italic boundaries) that no automated score flags.
+A repo whose app needs more than this keeps its own steps (review-md's `CLAUDE.md` has Obsidian's).
+(Omar, 2026-09-22: "capture technique in relevant skill when facing these manual computer use
+issues, add examples".)
 
 ## Git in shared working trees
 
@@ -327,10 +343,10 @@ avoidable:
   copy of something a real tool should do — a new command every time and a rule kept in two
   places. When you reach for an inline script to inspect, render or measure, that is the signal
   to push the variation into the tool as a **parameter** — a path, a scope, a flag — so the call
-  site stays one stable command: `tools/wiki_render.py --scope <slug> --out <dir>` beats a
-  heredoc that opens the store and calls `write()` itself.
+  site stays one stable command: `tools/render.py --scope <name> --out <dir>` beats a
+  heredoc that opens the data and calls `write()` itself.
 
-This is invariants 7 and 8 applied to the shell: the difference goes into the tool as data, and
+The difference goes into the tool as data, and
 the call site is small, obvious and reusable. A true one-off is fine — say so and expect the
 prompt; just don't let one-offs be the default shape of the work.
 
@@ -349,6 +365,24 @@ symlinked path broke its script. Run every new hook once through each path it is
 (Omar, 2026-11-03: "can we shift this hook to a session start hook ... nudges us to use ask
 question tool at start of session if we detect things are stale"; "this should be the general
 pattern".)
+
+## Fail loud, with logs, over failing softly
+
+When code meets something it wasn't built for (an unknown version, a value of the wrong shape, a
+file that isn't there, a call that errors), it stops with a clear error and a log line that says
+what it met and what to do. It does not quietly fall back, skip the check, or carry on with less.
+A soft failure hides the problem until it has cost something; a loud one gets fixed the same day.
+
+- **No silent fallback.** If a fallback is worth keeping, it prints a warning each time it runs
+  and is counted where someone looks, and the default is still to refuse.
+- **The error names the fix.** Say what was expected, what was found, and the command or change
+  that clears it.
+- **Log it in the `ev=` shape** (below), so the failure can be grepped and counted.
+- **A check that couldn't run says so.** It never reads as a pass (see the hooks rule above).
+
+(Omar, 2026-11-20: "we should have a tenant on failing loud with logs so we can fix > failing
+softly". This came while deciding PR #720: when another jsonschema version is installed, the trip
+checker now refuses rather than quietly checking fewer rules.)
 
 ## Observability for long-running scripts
 
@@ -376,3 +410,12 @@ a publish, a batch of browser visits, a Scout review), pick one way to hear back
 
 Say in one line which one you started and what will end it. (Omar, 2026-11-02: "do we need a skill
 to properly create the monitor?" — the log shape was written down, how to watch it was not.)
+
+## Name background tasks after what they do
+
+macOS shows a background task by the file name of the first program its launchd file starts, so
+an agent that starts `uv`, `bash` or `node` shows up in Login Items as just "uv". Start a small
+executable launcher instead, named `<project>-<what it does>` and kept in the owning skill's
+`scripts/` folder, that `exec`s the real command. How, and an audit of every agent on the Mac:
+`cron-manager:manage-background-items`. (Omar, 2026-11-14: "i want better names for background
+daemons", after macOS said "uv" can run in the background.)
