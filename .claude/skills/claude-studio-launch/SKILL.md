@@ -1,6 +1,6 @@
 ---
 name: claude-studio-launch
-description: Launch a Claude Code session wired to the local LM Studio model on mac-studio via CCR (Claude Code Router), ISOLATED into ~/.claude-studio/ so your global ~/.claude/ config is never touched. Use when you want an agentic coding session powered by your local M3 Ultra (qwen3.5-35b-a3b or qwen/qwen3-coder-30b) instead of Claude Pro. Contains the validated isolation fix and launch commands — tested end-to-end.
+description: Launch a Claude Code session wired to the local LM Studio model on mac-studio via CCR (Claude Code Router), ISOLATED into ~/.claude-studio/ so your global ~/.claude/ config is never touched. Use when you want an agentic coding session powered by your local M3 Ultra (qwen3.6-35b-a3b-mtp, the one chat model the Studio keeps loaded) instead of Claude Pro. Contains the validated isolation fix and launch commands — tested end-to-end.
 ---
 
 # Launch an isolated Claude Code session via CCR → LM Studio on mac-studio
@@ -22,7 +22,7 @@ mutating your global `~/.claude/` config.**
 
 ```bash
 claude-studio                       # auto-picks whatever model is resident on the Studio
-claude-studio qwen/qwen3-coder-30b  # override model (first non-flag arg)
+claude-studio qwen3.6-35b-a3b-mtp  # override model (first non-flag arg); only kept models are safe
 claude-studio -p "…"                # no model arg: discovers, then passes flags to `claude`
 claude-studio qwen3.6-35b-a3b-mtp -p "…"  # explicit model + passthrough args
 ```
@@ -101,7 +101,7 @@ grep CLAUDE_CONFIG_DIR ~/.claude-code-router/bin/ccr-claude-code-wrapper-default
 REAL=$(readlink -f ~/.claude/settings.json)
 B=$(shasum "$REAL" | awk '{print $1}')
 # run a non-interactive session on the small/haiku tier as proof:
-ccr default-claude-code cli -- -p "Reply with exactly: STUDIO OK" --model qwen/qwen3.8-27b
+ccr default-claude-code cli -- -p "Reply with exactly: STUDIO OK" --model qwen3.6-35b-a3b-mtp
 A=$(shasum "$REAL" | awk '{print $1}')
 [ "$B" = "$A" ] && echo "global ~/.claude/settings.json UNCHANGED ✅" || echo "CHANGED ❌"
 grep -cE "ANTHROPIC_BASE_URL|claude-code-router|3456" "$REAL"   # expect 0
@@ -123,7 +123,7 @@ The live config is `app_config` row `key='default'`.
   Point `api_base_url` at LM Studio's chat-completions endpoint on the Studio LAN IP:
   `http://192.168.1.131:1234/v1/chat/completions`. `api_key` can be any placeholder (`lm-studio`).
 - **Router** is v3-shaped: `{builtInRules:{claude-code,codex}, rules:[], fallback:{mode,models,retryCount}}`.
-  Legacy `default`/`background` string keys (`"lmstudio,qwen3.5-35b-a3b"`) are still honored.
+  Legacy `default`/`background` string keys (`"lmstudio,qwen3.6-35b-a3b-mtp"`) are still honored.
 - **"No available models" error** = `.Providers` is empty or has no models. Repair by writing
   a valid provider (below). **Edit only while CCR is stopped**, and `PRAGMA wal_checkpoint(TRUNCATE)`
   after writing so it lands in the main db file, then read back with a fresh connection to confirm.
@@ -139,11 +139,11 @@ cfg["Providers"]=[{
   "name":"lmstudio",
   "api_base_url":"http://192.168.1.131:1234/v1/chat/completions",
   "api_key":"lm-studio",
-  "models":["qwen3.5-35b-a3b","qwen/qwen3-coder-30b","qwen/qwen3.8-27b"],
+  "models":["qwen3.6-35b-a3b-mtp"],   # only the kept chat model; see "Only the kept models" below
 }]
 r=cfg.setdefault("Router",{})
-r["fallback"]={"mode":"on","models":["lmstudio,qwen3.5-35b-a3b"],"retryCount":1}
-r["default"]="lmstudio,qwen3.5-35b-a3b"; r["background"]="lmstudio,qwen/qwen3.8-27b"
+r["fallback"]={"mode":"on","models":["lmstudio,qwen3.6-35b-a3b-mtp"],"retryCount":1}
+r["default"]="lmstudio,qwen3.6-35b-a3b-mtp"; r["background"]="lmstudio,qwen3.6-35b-a3b-mtp"
 now=datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00","Z")
 cur.execute("UPDATE app_config SET value_json=?, updated_at=? WHERE key='default'",(json.dumps(cfg),now))
 con.commit(); cur.execute("PRAGMA wal_checkpoint(TRUNCATE)"); con.commit(); con.close()
@@ -174,7 +174,7 @@ con.commit(); con.execute("PRAGMA wal_checkpoint(TRUNCATE)"); con.close()
 PY2
 ccr start --no-open
 # prove it (non-interactive; ~15 s for the 20K-token system prompt):
-ccr default-claude-code cli -- --model qwen3.5-35b-a3b -p "Reply with exactly OK" --output-format json \
+ccr default-claude-code cli -- --model qwen3.6-35b-a3b-mtp -p "Reply with exactly OK" --output-format json \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["result"], d["usage"]["output_tokens"], d["usage"]["output_tokens_details"])'
 #   -> OK 2 {'thinking_tokens': 0}
 # and on the Studio the logged request body ends with  "reasoning_effort": "none"
@@ -192,9 +192,10 @@ Two independent "defaults" decide which LM Studio model a session actually uses:
    `models` order in the `lmstudio` provider. Set these with `ccr stop` → edit → checkpoint →
    `ccr start` (same recipe as the `extraBody` block above). To switch the default to, e.g.,
    `qwen3.6-35b-a3b-mtp`: put it first in the provider `models`, set `Router.default` to
-   `lmstudio,qwen3.6-35b-a3b-mtp`, and point `Router.fallback.models` at it too. Also update the
-   warm-model LaunchAgent on the Studio (`automation-hub/scripts/lmstudio/warm-model.sh`,
-   `WARM_MODEL`) so the new default is the one kept resident.
+   `lmstudio,qwen3.6-35b-a3b-mtp`, and point `Router.fallback.models` at it too. A new default
+   must first be added to the kept-models list on the Studio (`automation-hub/scripts/lmstudio/models.conf`,
+   read by `warm-model.sh`, which loads each listed model and pages about any other); a model
+   not on that list must not be routed to (see "Only the kept models" below).
 
 2. **Client pick** — the studio settings carry `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`, so
    Claude Code discovers models from the gateway (`GET :3456/v1/models`) and sends a **concrete**
@@ -221,7 +222,9 @@ Anthropic proxy (`/v1/messages`), **3457** core (`/health`), **3458** web UI.
 | Gateway up | `curl -s http://127.0.0.1:3457/health` → `{"status":"ok"}` |
 
 Note LM Studio **JIT-loads** models on first request; `lms ps` shows only what's currently
-resident. Any id from `/v1/models` is routable even if not yet loaded.
+resident. Any id from `/v1/models` is routable even if not yet loaded, and that is the danger:
+asking for one that is not on the kept list loads it beside the kept 35B (see "Only the kept
+models"). Once on-demand loading is turned off on the Studio, such a request fails instead.
 
 ## Troubleshooting
 
@@ -236,23 +239,26 @@ if a mutation lingered.
 **"No available models"** → empty `.Providers`; see "CCR config internals" to rewrite a provider
 (stop CCR first, checkpoint WAL, read back).
 
-**Model returns `reasoning_content` not `content`** → `qwen3.5-35b-a3b` emits its answer in
-`reasoning_content` ("Thinking Process:"). Expected for this reasoning MoE family; Claude Code
-handles it, but raw curl tests should read that field.
+**Model returns `reasoning_content` not `content`** → a Qwen thinking model puts its answer in
+`reasoning_content` when thinking is on. Send `"reasoning_effort":"none"` (CCR does, via
+`extraBody`); `qwen3.6-35b-a3b-mtp` then answers in `content` with 0 reasoning tokens (checked
+2026-11-30).
 
 **LM Studio not on LAN** → `ssh mac-studio "'…/lms' server status"`; start with
 `ssh mac-studio "'…/lms' start-server --port 1234"`.
 
-## Model comparison for agentic workloads
+## Only the kept models
 
-| Model | Size | Active | Context | Best for |
-|---|---|---|---|---|
-| `qwen/qwen3-coder-30b` | 17GB | ~3.3B | 256K | Tool/function calling, coding |
-| `qwen3.5-35b-a3b` | 22GB | ~3B | 256K | General reasoning, entity extraction, KG building |
-| `qwen/qwen3.8-27b` | 16GB | — | 256K | Fast/small tier (haiku slot) |
+The Studio keeps a fixed list of models loaded, in `automation-hub/scripts/lmstudio/models.conf`
+(today: chat `qwen3.6-35b-a3b-mtp` at 131072 context, embeddings
+`text-embedding-qwen3-embedding-8b` at 8192). Route to those only. LM Studio loads any other model
+it is asked for on demand, at its full 262K context, beside the kept 35B; on 2026-11-30 that ran the
+Studio out of memory and its watchdog restarted it
+(`automation-hub/docs/issues/2026-11-30-studio-watchdog-panics.md`). The older routes
+(`qwen3.5-35b-a3b`, `qwen/qwen3-coder-30b`, `qwen/qwen3.8-27b`) were removed from CCR then.
 
-All MoE — only active params compute per token, so on M3 Ultra (96GB unified, memory-bandwidth
-bound) inference stays fast. Keep loaded models under ~75% of RAM (~72GB).
+To try another model, add it to `models.conf` first (the file says how to check it fits under the
+GPU cap), then add it to the provider `models` here.
 
 ## References
 

@@ -430,6 +430,7 @@ claude-studio() {
     model=$(ssh -o ConnectTimeout=3 -o BatchMode=yes mac-studio "'$_lms' ps --json 2>/dev/null" 2>/dev/null       | python3 -c 'import sys,json
 try: d=json.load(sys.stdin) or []
 except Exception: d=[]
+d=[m for m in d if m.get("type")=="llm"]  # the Studio also keeps an embedder loaded
 print(d[0].get("identifier") or d[0].get("modelKey","") if d else "")' 2>/dev/null)
   fi
   : "${model:=qwen3.6-35b-a3b-mtp}"   # preferred default when discovery finds nothing

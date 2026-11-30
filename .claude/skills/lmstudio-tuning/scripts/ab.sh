@@ -5,7 +5,10 @@
 #
 #   scripts/ab.sh "<modelA>[|<lms load flags>]" "<modelB>[|<lms load flags>]" [runs=3] [prompt-file] [max_tokens=256]
 #   env BENCH_NOCACHE=1 prepends a per-run nonce so true prefill is measured instead of prompt-cache reuse.
-#   e.g. scripts/ab.sh "qwen/qwen3.8-27b" "qwen/qwen3.8-27b|--speculative-draft-mtp" 3
+#   e.g. scripts/ab.sh "qwen3.6-35b-a3b-mtp|-c 131072" "qwen3.6-35b-a3b-mtp|-c 32768" 3
+#   It unloads every model first, the kept ones too; warm-model.sh on the Studio
+#   (automation-hub scripts/lmstudio/models.conf) loads the kept set again within 15 min.
+#   Always pass -c: without it lms loads the model's full 262K context.
 set -euo pipefail
 A="${1:?config A}"; B="${2:?config B}"; RUNS="${3:-3}"; PF="${4:-}"; MAXTOK="${5:-256}"
 HERE="$(cd "$(dirname "$0")" && pwd)"; LOG="$HERE/../records/bench-log.jsonl"; export BENCH_OUT="${BENCH_OUT:-$HERE/../records/out}"

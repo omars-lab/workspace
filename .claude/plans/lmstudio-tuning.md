@@ -91,6 +91,12 @@ Via API per request: temperature, `max_tokens`, `response_format`, `stream_optio
       Caveat recorded in `claude-studio-launch`: gateway model discovery makes the interactive client default a
       client-side `/model` pick that bypasses `Router.default` (print-mode `-p` still resolved to 3.5). Deeper
       T58 quality set (≥5 KG texts) still open before fully retiring 3.5
+- [x] T62 Only the kept models are routed — 2026-11-30. Requests for other models made LM Studio load
+      them on demand at full context beside the kept 35B, which crashed the Studio
+      (`automation-hub/docs/issues/2026-11-30-studio-watchdog-panics.md`). The kept set now lives in
+      `automation-hub/scripts/lmstudio/models.conf` (replacing `WARM_MODEL`/`WARM_CONTEXT`). CCR's provider
+      `models` and `Router.background` now name only `qwen3.6-35b-a3b-mtp`; 3.5, coder-30b and 3.8-27b
+      were dropped from it. The model rows above are the record of that time, not current routes
 - [x] T60 Standard load: `-c 131072 --parallel 4`, no TTL, enforced by LaunchAgent
       `com.automationhub.lmstudio-warm` (automation-hub `scripts/lmstudio/`, PR https://github.com/omars-lab/automation-hub/pull/9)
 
