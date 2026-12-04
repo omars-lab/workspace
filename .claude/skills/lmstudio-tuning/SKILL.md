@@ -20,7 +20,7 @@ Model *discovery* for the knowledge pipeline: **knowledge-manager:model-select**
 | Studio | M3 Ultra, 96 GB unified; ssh `mac-studio`; API `http://192.168.1.131:1234` |
 | LM Studio | 0.4.23; engines llama.cpp-Metal 2.31 (GGUF) + MLX 1.11 (MLX), chosen by model format |
 | `lms` | `/Applications/LM Studio.app/Contents/Resources/app/.webpack/lms` |
-| RAM rule | resident models ≤ ~75% of RAM (~72 GB); one big model + one small draft is fine |
+| Kept models | `automation-hub/scripts/lmstudio/models.conf`: chat `qwen3.6-35b-a3b-mtp` (131072 ctx, parallel 4), embeddings `text-embedding-qwen3-embedding-8b` (8192). Their estimates must stay under the GPU cap (`gpu-wired-limit.sh`, 48 GiB) |
 | Interactive bar | > 30 tok/s decode feels live; 8–30 is batch-only; TTFT < 2 s warm for agent loops |
 
 Apple Silicon is memory-bandwidth-bound: **MoE models** (35B-A3B, 30B-A3B) decode near
@@ -38,7 +38,10 @@ ssh mac-studio "$LMS load <model> --estimate-only -c 65536"   # memory before co
 ```
 
 `lms ps` shows only *resident* models; LM Studio JIT-loads anything in `ls` on first request
-(that first request pays the load time — see cold vs warm below).
+(that first request pays the load time — see cold vs warm below). That on-demand load is at the
+model's full context and sits beside the kept 35B: on 2026-11-30 it ran the Studio out of memory
+and the watchdog restarted it (`automation-hub/docs/issues/2026-11-30-studio-watchdog-panics.md`).
+So never send a request naming a model that is not kept unless the test below has made room.
 
 ## 2. Levers
 
@@ -61,13 +64,15 @@ ssh mac-studio "$LMS load <model> --estimate-only -c 65536"   # memory before co
 Rules: same prompt file, same `max_tokens`, `temperature 0`, N ≥ 3 runs, **compare warm
 runs** (the first request to a non-resident model includes JIT load; the script flags it),
 change **one lever at a time**, keep the Studio otherwise idle (no other model resident
-unless that is the variable).
+unless that is the variable). To bench a model that is not on the kept list, unload the kept
+35B first (`lms unload qwen3.6-35b-a3b-mtp`), load the candidate with an explicit `-c`, and let
+`warm-model.sh` restore the kept set afterwards (it runs every 15 min, or run it by hand).
 
 ```bash
 S=~/.claude/skills/lmstudio-tuning/scripts
-$S/bench.sh qwen3.5-35b-a3b 3                              # TTFT / prefill / decode, JSON per run + SUMMARY
-$S/bench.sh qwen3.5-35b-a3b 3 ../prompts/kg-extract.md 512
-$S/ab.sh "qwen/qwen3.8-27b" "qwen/qwen3.8-27b|--speculative-draft-mtp" 3   # loads each config, benches, logs
+$S/bench.sh qwen3.6-35b-a3b-mtp 3                          # TTFT / prefill / decode, JSON per run + SUMMARY
+$S/bench.sh qwen3.6-35b-a3b-mtp 3 ../prompts/kg-extract.md 512
+$S/ab.sh "qwen3.6-35b-a3b-mtp|-c 131072" "qwen3.6-35b-a3b-mtp|-c 32768" 3   # loads each config, benches, logs
 ```
 
 Both append `SUMMARY` lines to `records/bench-log.jsonl`. Effective throughput for an agent
@@ -107,9 +112,11 @@ Write `records/YYYY-MM-DD-<topic>.md` using `records/TEMPLATE.md`: hypothesis, c
 decision where it lives:
 - CCR default model / tiers → `claude-studio-launch` skill (SQLite provider + `~/.claude-studio/settings.json`).
 - Knowledge pipeline models → `knowledge-manager:model-select`.
-- Long-lived load flags (context, parallel, TTL, MTP) → the `com.automationhub.lmstudio-warm`
-  LaunchAgent on the Studio: `automation-hub/scripts/lmstudio/warm-model.sh` (+ `install-warm-model.sh`).
-  Current standard: `-c 131072 --parallel 4`, no TTL, checked every 15 min and at login.
+- Which models stay loaded, and their context, parallel and TTL → one line each in
+  `automation-hub/scripts/lmstudio/models.conf`, read by `warm-model.sh` (the
+  `com.automationhub.lmstudio-warm` LaunchAgent, every 15 min and at login), which loads each
+  listed model and pages about any loaded model that is not listed. Check a new line fits first:
+  `lms load <model> --estimate-only -c <context> --parallel <parallel>`.
 
 ## Gotchas collected so far
 
