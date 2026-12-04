@@ -18,13 +18,21 @@ def warn(title, short_msg, long_msg):
 def not_found_mapper(x):
     return "https://www.disney.com/404"
 
+def find_grep():
+    # GNU grep (ggrep) is used when installed; macOS's own grep also supports -R -i -l -w.
+    # Apps opened from Finder get a bare PATH, so the Homebrew folders are searched by hand.
+    for candidate in ("/opt/homebrew/bin/ggrep", "/usr/local/bin/ggrep", "/usr/bin/grep"):
+        if os.path.exists(candidate):
+            return candidate
+    raise FileNotFoundError("no grep found in /opt/homebrew/bin, /usr/local/bin or /usr/bin")
+
 def grep_ril(directory, term):
     log.debug(directory)
     log.debug(term)
     # https://stackoverflow.com/questions/7607879/git-grep-and-word-boundaries-on-mac-os-x-and-bsd
     # https://www.warp.dev/terminus/grep-in-directory#grep-r-vs-R
     command = [
-        '/usr/local/bin/ggrep', '-Rilw', f"{term}", f'{directory}'
+        find_grep(), '-Rilw', f"{term}", f'{directory}'
     ]
     log.debug(" ".join(command))
     process = subprocess.Popen(
@@ -111,6 +119,10 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:
+        # Fail loud: a notification, the log line, and a non-zero exit so the caller stops
+        # instead of opening an empty address.
         log.error(f"Exception: {e}")
+        warn("Glue could not open the link", str(e).replace('"', "'"), f"Exception: {e}")
+        sys.exit(1)
 
 # /usr/local/bin/python3 /Applications/Glue.app/Contents/Resources/Scripts/handle-path.py ""

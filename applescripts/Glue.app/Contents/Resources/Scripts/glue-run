@@ -1,0 +1,19 @@
+#!/bin/bash
+# glue-run: resolves one glue:// link and prints the address to open.
+# main.scpt calls this instead of a fixed Python path, so a moved Python is fixed here, not by
+# recompiling the AppleScript. Apps opened from Finder get a bare PATH, so the usual places are
+# searched in order. If none has python3 it stops with an error naming what to install.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+log="$HOME/.glue/glue-run.log"
+mkdir -p "$HOME/.glue"
+
+for py in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
+  if [ -x "$py" ]; then
+    exec "$py" "$here/handle-path.py" "$@"
+  fi
+done
+
+echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) pid=$$ ev=glue_no_python msg=\"no python3 in /opt/homebrew/bin, /usr/local/bin or /usr/bin; install one (brew install python) and retry\"" >> "$log"
+osascript -e 'display notification "No python3 found. See ~/.glue/glue-run.log" with title "Glue could not open the link"'
+exit 1

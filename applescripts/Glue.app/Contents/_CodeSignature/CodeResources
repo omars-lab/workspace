@@ -6,15 +6,23 @@
 	<dict>
 		<key>Resources/Makefile</key>
 		<data>
-		TOqfuxetbOtB40OPoEQORl4EnTM=
+		vHc38U2AavrkAF8l72YMEJ3mRvA=
 		</data>
 		<key>Resources/Scripts/Makefile</key>
 		<data>
 		2ZkG4C9Lj55d0o/BjjDWejPrRB8=
 		</data>
+		<key>Resources/Scripts/README.md</key>
+		<data>
+		BvLDb5ALGIKZcrk2lvW2LchMzUE=
+		</data>
 		<key>Resources/Scripts/glue-resolver</key>
 		<data>
 		cPKTJ7vAoUrKXRag+2M3WpnPcCY=
+		</data>
+		<key>Resources/Scripts/glue-run</key>
+		<data>
+		ZLd667VqJ2VpqPjTd5Z2BbXeNNU=
 		</data>
 		<key>Resources/Scripts/glue.habits.json</key>
 		<data>
@@ -30,11 +38,15 @@
 		</data>
 		<key>Resources/Scripts/handle-path.py</key>
 		<data>
-		ktIHIcFpH+cuPRaa8aeOnwEIrOA=
+		0ta4JcQ/ouD4PG4TdUoLRIIEsKw=
+		</data>
+		<key>Resources/Scripts/main.applescript</key>
+		<data>
+		rgRmAWbIQNxNCl2SVLJt0TwXNes=
 		</data>
 		<key>Resources/Scripts/main.scpt</key>
 		<data>
-		Qrj0RpBNmrBnRP2UnK2Q783740Y=
+		0kp1mOKjVaHSkW/1OTyGnOhFT8M=
 		</data>
 		<key>Resources/applet.icns</key>
 		<data>
@@ -59,11 +71,11 @@
 		<dict>
 			<key>hash</key>
 			<data>
-			TOqfuxetbOtB40OPoEQORl4EnTM=
+			vHc38U2AavrkAF8l72YMEJ3mRvA=
 			</data>
 			<key>hash2</key>
 			<data>
-			JJM/lFRMSOvkQvwGXuvxk+ZYzqD15IhjCSO42WRB5hg=
+			f85bJYhP4imZrbEz+JRfx7x9r8AP4GDbJ2CW10WrRMs=
 			</data>
 		</dict>
 		<key>Resources/Scripts/Makefile</key>
@@ -77,6 +89,17 @@
 			TA7ShYCLQgtOeWT3nnZ/mn4Hu4sBtjR/XgZWxajO5QQ=
 			</data>
 		</dict>
+		<key>Resources/Scripts/README.md</key>
+		<dict>
+			<key>hash</key>
+			<data>
+			BvLDb5ALGIKZcrk2lvW2LchMzUE=
+			</data>
+			<key>hash2</key>
+			<data>
+			+G5r20EmF+QU+VpMR+bWBvdK0djB4YokptBG3kixFKY=
+			</data>
+		</dict>
 		<key>Resources/Scripts/glue-resolver</key>
 		<dict>
 			<key>hash</key>
@@ -86,6 +109,17 @@
 			<key>hash2</key>
 			<data>
 			NuFfrnylPBZQbOCqaLRIIVXMIEkeZOP2v6mNmAQjM0s=
+			</data>
+		</dict>
+		<key>Resources/Scripts/glue-run</key>
+		<dict>
+			<key>hash</key>
+			<data>
+			ZLd667VqJ2VpqPjTd5Z2BbXeNNU=
+			</data>
+			<key>hash2</key>
+			<data>
+			HJZ4NhDtGHTMdM/6zeeHKczrtw9JBfTTFLPXuArOOv4=
 			</data>
 		</dict>
 		<key>Resources/Scripts/glue.habits.json</key>
@@ -125,22 +159,33 @@
 		<dict>
 			<key>hash</key>
 			<data>
-			ktIHIcFpH+cuPRaa8aeOnwEIrOA=
+			0ta4JcQ/ouD4PG4TdUoLRIIEsKw=
 			</data>
 			<key>hash2</key>
 			<data>
-			ff0HmQiNhTxmVKiWH+LwDY22p6CsM7GLI5X/wbPvBiY=
+			DNEj9Zaav2C9YKIwL4WHY9d6pg1abtS0MhVsBfky+ZE=
+			</data>
+		</dict>
+		<key>Resources/Scripts/main.applescript</key>
+		<dict>
+			<key>hash</key>
+			<data>
+			rgRmAWbIQNxNCl2SVLJt0TwXNes=
+			</data>
+			<key>hash2</key>
+			<data>
+			GK8jYKlowweGJLMXuq2RwDoRJ+6Om6XLJaMK0/WOK4I=
 			</data>
 		</dict>
 		<key>Resources/Scripts/main.scpt</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			Qrj0RpBNmrBnRP2UnK2Q783740Y=
+			0kp1mOKjVaHSkW/1OTyGnOhFT8M=
 			</data>
 			<key>hash2</key>
 			<data>
-			xKLdSIrP6CPuXr22/78KeXbclXI79uorR+k8mRLjUzM=
+			oR9A8u98qn9X2pgVn3qmjfb5kxof/suonjqsAiib/wU=
 			</data>
 		</dict>
 		<key>Resources/applet.icns</key>
