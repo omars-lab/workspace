@@ -7,6 +7,7 @@
 #   scripts/claude-ref.sh <model-alias-or-id> [runs=3] [prompt-file]
 #   e.g. scripts/claude-ref.sh haiku 3 ../prompts/kg-extract.md
 #   BENCH_LABEL=claude-ootb   BENCH_OUT=records/out (default)
+#   BENCH_EFFORT=low|medium|high|xhigh|max  (unset = Claude's own default; CLAUDE_EFFORT from the calling session is stripped)
 #
 # Uses your Claude subscription login through the claude CLI; no API key needed. The numbers are
 # wall time and the CLI's own cost estimate. Claude's tok/s is not comparable to local decode tok/s
@@ -22,16 +23,22 @@ mkdir -p "$OUT"
 # Run from an empty folder so no project CLAUDE.md or settings are picked up.
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
-python3 - "$MODEL" "$RUNS" "$PROMPT_FILE" "$OUT" "$LOG" "${BENCH_LABEL:-claude-ootb}" "$WORK" <<'PY'
+python3 - "$MODEL" "$RUNS" "$PROMPT_FILE" "$OUT" "$LOG" "${BENCH_LABEL:-claude-ootb}" "$WORK" "${BENCH_EFFORT:-}" <<'PY'
 import json, sys, subprocess, time, statistics, datetime, os, re
-model, runs, pf, outdir, log, label, work = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6], sys.argv[7]
+model, runs, pf, outdir, log, label, work, effort = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6], sys.argv[7], sys.argv[8]
 prompt = open(pf).read()
 res = []
 for i in range(runs):
     t0 = time.time()
-    p = subprocess.run(["claude", "-p", "--safe-mode", "--tools", "", "--model", model,
-                        "--output-format", "json", "--no-session-persistence", prompt],
-                       cwd=work, capture_output=True, text=True, timeout=600)
+    cmd = ["claude", "-p", "--safe-mode", "--tools", "", "--model", model,
+           "--output-format", "json", "--no-session-persistence"]
+    if effort: cmd += ["--effort", effort]
+    # stdin=DEVNULL: claude -p appends piped stdin to the prompt, and this script's own stdin
+    # (the heredoc) leaked into the first runs on 2026-12-07 ("the pasted benchmark script ...").
+    # Strip the calling session's own CLAUDE_EFFORT so "default" really is Claude's default.
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_EFFORT"}
+    p = subprocess.run(cmd + [prompt], cwd=work, capture_output=True, text=True, timeout=600,
+                       stdin=subprocess.DEVNULL, env=env)
     wall = time.time() - t0
     if p.returncode != 0:
         print(f'ev=claude_error run={i+1} code={p.returncode} msg="{p.stderr.strip()[:200]}"', file=sys.stderr); sys.exit(1)
@@ -47,7 +54,7 @@ for i in range(runs):
     r["out"] = fn
     print(json.dumps(r)); res.append(r)
 med = lambda k: round(statistics.median([r[k] for r in res if r.get(k) is not None]), 2) if any(r.get(k) is not None for r in res) else None
-s = {"provider": "claude", "model": "claude:" + model, "model_used": res[-1]["model_used"], "label": label,
+s = {"provider": "claude", "model": "claude:" + model, "effort": effort or "default", "stdin": "devnull", "model_used": res[-1]["model_used"], "label": label,
      "ts": datetime.datetime.now().isoformat(timespec="seconds"), "runs": runs, "prompt_file": os.path.basename(pf),
      "median_wall_s": med("wall_s"), "median_api_s": med("api_s"), "median_output_tokens": med("output_tokens"),
      "total_cost_usd": round(sum(r["cost_usd"] or 0 for r in res), 4)}

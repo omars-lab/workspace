@@ -135,7 +135,11 @@ model out come first.
    wired limit: agree a time with Omar (it interrupts `claude-studio` sessions and the warm job
    pages about the unlisted model), `lms unload qwen3.6-35b-a3b-mtp`, `lms load <candidate>
    -c 131072 --parallel 4 --identifier <candidate>`, bench, `lms unload <candidate>`, then run
-   `scripts/lmstudio/warm-model.sh` on the Studio to put the kept model back.
+   `scripts/lmstudio/warm-model.sh` on the Studio to put the kept model back. Pause the warm job
+   for the window (`launchctl bootout gui/$(id -u)/com.automationhub.lmstudio-warm`, then
+   `bootstrap` it again after), or it pages about the candidate and may reload the old model next
+   to it. If the candidate needs a newer engine, `lms runtime select` it for the window and
+   select the old one again **before** the kept model reloads.
    **Gates before any speed lever** (from the Qwen4 research, 2026-12-07): wired memory stays
    under the estimate with no whole-file `mlock` in the load log; thinking turns off with
    `reasoning_effort` `none` *or* the model's own word (Qwen4: `off`); tool calls come back as
@@ -150,8 +154,8 @@ model out come first.
    turns, wall time and whether it finished. Which Claude tier to compare against: the one the
    vendor's own announcement and the independent boards (section 4) put it next to; write down
    which boards said so, with dates.
-6. **Switch only with the record in hand** (section 5). The switch is `WARM_MODEL=<key>` for
-   `warm-model.sh` plus the CCR default; keep the old model on disk until a week of real
+6. **Switch only with the record in hand** (section 5). The switch is the model's row in
+   `automation-hub/scripts/lmstudio/models.conf` (GGUF only) plus the CCR default; keep the old model on disk until a week of real
    sessions has passed.
 
 ## Scripts — when to use each

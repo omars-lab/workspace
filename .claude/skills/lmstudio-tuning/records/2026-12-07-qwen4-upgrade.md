@@ -13,7 +13,7 @@ agent turns and extraction at an acceptable speed cost, and fits the Studio's me
 | Estimate | 39.78 GiB at `-c 131072 --parallel 4`; 37.63 GiB at `-c 65536 --parallel 2` |
 | Wired now | ~36 GiB (kept 35B + embedder). 36 + 39.8 > 72 GiB limit → cannot sit next to the kept 35B; test = swap |
 | Q6_K / Q8 | Q6_K (51 GB file) would need the kept 35B gone for good and leaves little room; Q8 does not fit |
-| Engines | LM Studio 0.4.29, llama.cpp 2.83.0, MLX 1.15.2. Whether the engine *runs* qwen4exp is only proven by a real load |
+| Engines | Selected llama.cpp 2.83.0 cannot run it (built before llama.cpp b12969, Dec 3). 2.86.1 (b12973) is installed but **not selected**; select it only for the window. MLX 1.15.2 cannot run it. Research: `automation-hub/docs/research/qwen4-upgrade/consolidated.md` (PR #112) |
 
 ## Speed (baseline, same day)
 ```
@@ -23,12 +23,21 @@ agent turns and extraction at an acceptable speed cost, and fits the Studio's me
 Wall per answer: agent-turn ~2.1 s, kg-extract ~3.7 s.
 
 ## Claude reference (stock Claude Code, safe mode, no tools; `scripts/claude-ref.sh`)
-| model | prompt | median wall s | median output tokens | cost for the runs |
-|---|---|---|---|---|
-| claude-haiku-5-5 | agent-turn (n=3) | ~6–11 | 1180–1712 | $0.004 |
-| claude-haiku-5-5 | kg-extract (n=3) | 11.2 | 2405 | $0.006 |
-| claude-sonnet-5-5 | agent-turn (n=3) | 6.5 | 781 | $0.039 |
-| claude-sonnet-5-5 | kg-extract (n=3) | 9.8 | 1462 | $0.056 |
+| model | prompt | effort | median wall s | median output tokens | cost for the runs |
+|---|---|---|---|---|---|
+| claude-haiku-5-5 | agent-turn | default | 5.7 | 956 | $0.002 |
+| claude-haiku-5-5 | kg-extract | default | 12.4 | 2931 | $0.005 |
+| claude-haiku-5-5 | kg-extract | medium | 10.7–11.7 | 2323–2650 | $0.009 (two sets) |
+| claude-haiku-5-5 | agent-turn | medium | 6.7 | 1248 | $0.002 |
+| claude-sonnet-5-5 | agent-turn | default | 6.1 | 695 | $0.026 |
+| claude-sonnet-5-5 | kg-extract | default | 6.1 | 904 | $0.033 |
+| claude-sonnet-5-5 | agent-turn / kg-extract | medium | 4.7 / 6.2 | 615 / 973 | $0.061 |
+
+n=3 per row. **The first Claude runs of the day were thrown away**: the script let its own code
+reach Claude through stdin, and two answers mentioned "the pasted benchmark script". Fixed with
+`stdin=DEVNULL`; the session's own `CLAUDE_EFFORT=medium` also leaked in once, so the script now
+strips it and takes `BENCH_EFFORT`. Output tokens include Claude's thinking; the local model ran
+with thinking off, so wall time is "as each is used", not like for like.
 
 Claude's wall time includes the network and Claude Code's own system prompt; it is "Claude as
 shipped", not a raw API call. Answers saved under `records/out/*claude_*` for scoring.
@@ -38,22 +47,22 @@ shipped", not a raw API call. Answers saved under `records/out/*claude_*` for sc
 |---|---|---|---|---|
 | A | qwen3.6-35b-a3b-mtp | GGUF Q4 | -c 131072 --parallel 4 | today's default (baseline above) |
 | B | qwen4-35b-a3b | GGUF Q4_K_M | -c 131072 --parallel 4 | same flags as A |
-| C | qwen4-35b-a3b | GGUF Q4_K_M | B + --speculative-draft-mtp | only if the research says llama.cpp uses Qwen4's MTP head |
-| D | Qwen4 MLX 4bit | MLX | -c 131072 --parallel 4 | only with A unloaded; crash rule |
+| C | qwen4-35b-a3b | GGUF Q4_K_M | B + --speculative-draft-mtp | depth 1 only: our file has the old MTP head (Qwen updated it Dec 7); re-download before a fair MTP test |
+| D | Qwen4 MLX 4bit | MLX | – | out: MLX 1.15.2 cannot run it, 1.16.0 unproven, and MLX is behind 6 of 7 crashes |
 
 ## Quality (0–3 each, per prompt; scored by hand on run r2 of each, other runs spot-checked)
 | model | prompt | correctness | format | no-halluc. | tool-call | notes |
 |---|---|---|---|---|---|---|
 | qwen3.6-35b-a3b-mtp | agent-turn | 3 | 3 | 3 | 3 | right write_file, two sentences as asked |
-| claude-haiku-5-5 | agent-turn | 3 | 3 | 3 | 3 | same answer |
-| claude-sonnet-5-5 | agent-turn | 3 | 2 | 2 | 3 | right call, but repeats the file and remarks on a "benchmark script" that is not in the prompt |
+| claude-haiku-5-5 | agent-turn | 3 | 3 | 3 | 3 | same answer (default effort) |
+| claude-sonnet-5-5 | agent-turn | 3 | 2 | 3 | 3 | right call, but prints the whole file a second time |
 | qwen3.6-35b-a3b-mtp | kg-extract | 1 | 2 | 1 | – | names instead of ids in relations; "Lindqvist works_at Anders Falk"; puts the Data Cloud Summit in Stockholm (text does not say so); misses the Kvarn customer link and the Trino-vs-Snowflake competition |
-| claude-haiku-5-5 | kg-extract | 2 | 3 | 3 | – | complete; one wrong edge (Snowflake occurred_at the summit) |
+| claude-haiku-5-5 | kg-extract | 3 | 3 | 3 | – | complete; Kvarn customer and competition edges present (default effort) |
 | claude-sonnet-5-5 | kg-extract | 3 | 3 | 3 | – | complete, ids used, notes past employment, gets the competition edge right |
 | qwen4-35b-a3b | both | | | | | after the swap window |
 
-So far: on a simple agent turn the current local model is as good as stock Haiku and Sonnet at a
-third of the wall time; on structured extraction it is clearly behind both. Extraction is where
+So far (this compares the **current Qwen3.6**, not Qwen4, with stock Claude): on a simple agent
+turn it is as good as stock Haiku and Sonnet at about a third of the wall time; on structured extraction it is clearly behind both. Extraction is where
 Qwen4 has to earn the switch. Two prompts are a thin sample: add more before deciding.
 
 ## Decision

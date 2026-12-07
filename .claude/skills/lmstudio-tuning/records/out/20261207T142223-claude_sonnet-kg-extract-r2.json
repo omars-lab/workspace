@@ -1,0 +1,17 @@
+{
+ "model": "claude:sonnet",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/.claude/skills/lmstudio-tuning/prompts/kg-extract.md",
+ "metrics": {
+  "run": 2,
+  "wall_s": 6.19,
+  "api_s": 4.81,
+  "input_tokens": 2,
+  "output_tokens": 943,
+  "cost_usd": 0.009846300000000002,
+  "model_used": "claude-sonnet-5-5"
+ },
+ "content": "{\"entities\":[{\"id\":\"e1\",\"type\":\"Person\",\"name\":\"Mara Lindqvist\"},{\"id\":\"e2\",\"type\":\"Org\",\"name\":\"Norrsken Labs\"},{\"id\":\"e3\",\"type\":\"Org\",\"name\":\"Ledger Bay\"},{\"id\":\"e4\",\"type\":\"Place\",\"name\":\"Stockholm\"},{\"id\":\"e5\",\"type\":\"Product\",\"name\":\"Trino\"},{\"id\":\"e6\",\"type\":\"Org\",\"name\":\"Kvarn Bank\"},{\"id\":\"e7\",\"type\":\"Person\",\"name\":\"Anders Falk\"},{\"id\":\"e8\",\"type\":\"Org\",\"name\":\"Snowflake\"},{\"id\":\"e9\",\"type\":\"Event\",\"name\":\"Data Cloud Summit\"},{\"id\":\"e10\",\"type\":\"Product\",\"name\":\"Ledger Bay reconciliation software\"},{\"id\":\"e11\",\"type\":\"Concept\",\"name\":\"Payments team\"}],\"relations\":[{\"from\":\"e1\",\"to\":\"e3\",\"type\":\"founded\",\"evidence\":\"left Norrsken Labs in March 2025 to found Ledger Bay\"},{\"from\":\"e1\",\"to\":\"e2\",\"type\":\"works_at\",\"evidence\":\"Mara Lindqvist left Norrsken Labs in March 2025\"},{\"from\":\"e3\",\"to\":\"e4\",\"type\":\"located_in\",\"evidence\":\"Ledger Bay, a Stockholm startup\"},{\"from\":\"e3\",\"to\":\"e10\",\"type\":\"related_to\",\"evidence\":\"builds reconciliation software\"},{\"from\":\"e10\",\"to\":\"e5\",\"type\":\"uses\",\"evidence\":\"reconciliation software on top of the open-source Trino engine\"},{\"from\":\"e6\",\"to\":\"e3\",\"type\":\"related_to\",\"evidence\":\"Ledger Bay's first customer was Kvarn Bank\"},{\"from\":\"e1\",\"to\":\"e6\",\"type\":\"works_at\",\"evidence\":\"Kvarn Bank, where Lindqvist had previously run the payments team\"},{\"from\":\"e11\",\"to\":\"e6\",\"type\":\"part_of\",\"evidence\":\"run the payments team [at Kvarn Bank]\"},{\"from\":\"e7\",\"to\":\"e6\",\"type\":\"works_at\",\"evidence\":\"payments team under CTO Anders Falk\"},{\"from\":\"e7\",\"to\":\"e3\",\"type\":\"related_to\",\"evidence\":\"Falk, who now advises Ledger Bay\"},{\"from\":\"e5\",\"to\":\"e8\",\"type\":\"competes_with\",\"evidence\":\"Trino-based tooling will eat into Snowflake's mid-market share\"},{\"from\":\"e8\",\"to\":\"e9\",\"type\":\"related_to\",\"evidence\":\"Snowflake announced a Stockholm office at its Data Cloud Summit\"},{\"from\":\"e9\",\"to\":\"e8\",\"type\":\"part_of\",\"evidence\":\"its Data Cloud Summit\"},{\"from\":\"e8\",\"to\":\"e4\",\"type\":\"located_in\",\"evidence\":\"Snowflake announced a Stockholm office\"}]}",
+ "reasoning": "",
+ "tool_calls": []
+}
