@@ -145,7 +145,7 @@ command. Stock runs in Claude Code safe mode; the local run through `ccr default
 
 All three wrote the same fix (`inv.get("currency", "USD")`, then raise ValueError for an unknown
 code). On a small, well-specified bug the local route is as good and ~30% slower end to end.
-The router gateway was down and had to be started (`ccr start`, Node 22) first.
+The router gateway was down and had to be started (`ccr start`, Node 22) first. The local run used `~/.claude-studio`'s own config (not safe mode), so it is not quite like for like with the stock runs.
 
 ## Qwen3.6 with thinking on (17:33): is the extraction gap only the thinking setting?
 
