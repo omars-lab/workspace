@@ -167,6 +167,7 @@ model out come first.
 | `find-builds.sh` | vendor + lmstudio-community repos with file sizes | before any download of a new model | `scripts/find-builds.sh Qwen4 [Qwen]` |
 | `make-long-context.sh` | builds a ~30K-token prompt from local docs with a planted fact | long-context speed and recall | `scripts/make-long-context.sh /tmp/long.md 120000 <docs...>` |
 | `real-task.sh` | one real bug fix in a fresh copy of `prompts/realtask-invoice/`, on stock Claude or the local model via CCR; reports passed, tests untouched, turns, wall s | the real-task step in section 6 | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` |
+| `list-relations.sh` | prints each extraction answer's edges by name, flags code fences and names-not-ids | scoring extraction runs against `prompts/keys.md` | `scripts/list-relations.sh records/out/*-kg-extract-3-r*.json` |
 | `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
 
 ## Gotchas collected so far

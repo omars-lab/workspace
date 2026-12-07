@@ -147,6 +147,28 @@ All three wrote the same fix (`inv.get("currency", "USD")`, then raise ValueErro
 code). On a small, well-specified bug the local route is as good and ~30% slower end to end.
 The router gateway was down and had to be started (`ccr start`, Node 22) first.
 
+## Qwen3.6 with thinking on (17:33): is the extraction gap only the thinking setting?
+
+Every local extraction above ran with `reasoning_effort: "none"`; stock Claude thinks by default.
+Rerun of the four extraction prompts on Qwen3.6 with thinking left on (max_tokens 8192), all
+3 runs scored with `scripts/list-relations.sh` against `prompts/keys.md`:
+
+| prompt | thinking off (r2) | thinking on (all 3 runs) |
+|---|---|---|
+| kg-extract | 1/2/1 | 2/3/3 — no wrong edges; misses the Kvarn customer link every run, Lindqvist–Kvarn in 2 of 3 |
+| kg-extract-2 | 2/3/3 | 2/3/3 — no wrong edges; Porto lab missing in 1 of 3 |
+| kg-extract-3 | 1/2/1 | 2/3/3 — past-state trap avoided in all 3; members as works_at (acceptable); Fernleaf builders in 1 of 3 |
+| kg-extract-4 | 2/2/3 | 2/3/3 — no wrong edges; misses Denmark and GridHarbor→Fjell every run |
+
+Cost: 3,600–5,000 reasoning tokens, **31–40 s per answer** (thinking off: 3.5–4.7 s; Haiku 4–12 s;
+Sonnet 5–7 s).
+
+So thinking removes Qwen3.6's wrong and made-up edges and its format slips, which were the serious
+errors; what remains is missed edges. It does not reach Haiku/Sonnet (3/3/3), and it costs ~8×
+the time. For the knowledge pipeline this means: if wrong edges matter more than speed, thinking
+on is a per-request change worth trying before any model switch. Qwen4 with thinking off scored
+2/2/3 on kg-extract at 8–11 s, between these two; run the trap texts on it in the next window.
+
 ## Decision
 Recommended: stay on qwen3.6-35b-a3b-mtp (Omar decides). Qwen4 fixes most of the extraction
 errors, but writes ~1.5× slower even with MTP and, on this one extraction prompt, still scores
