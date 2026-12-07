@@ -165,6 +165,7 @@ model out come first.
 | `bench.sh` | TTFT / prefill / decode for one model on LM Studio, N runs | any speed number | `scripts/bench.sh <key> 3 [prompt] [max_tokens]` |
 | `ab.sh` | loads each config in turn, benches it, logs | one lever at a time | `scripts/ab.sh "<key>" "<key>\|<lms load flags>" 3` |
 | `find-builds.sh` | vendor + lmstudio-community repos with file sizes | before any download of a new model | `scripts/find-builds.sh Qwen4 [Qwen]` |
+| `make-long-context.sh` | builds a ~30K-token prompt from local docs with a planted fact | long-context speed and recall | `scripts/make-long-context.sh /tmp/long.md 120000 <docs...>` |
 | `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
 
 ## Gotchas collected so far

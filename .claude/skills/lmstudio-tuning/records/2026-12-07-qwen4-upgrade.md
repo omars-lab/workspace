@@ -116,6 +116,19 @@ Across five extraction texts the gap between Qwen3.6 and stock Claude is consist
 next-step choices there is none. Qwen4's single extraction score (2/2/3) sits between them; run
 these prompts on Qwen4 in the next window.
 
+## Long context (17:23; built with `scripts/make-long-context.sh`, 137K chars = 40,619 tokens)
+
+| model | answer | seconds per answer | notes |
+|---|---|---|---|
+| Qwen3.6 (n=3, no cache) | right, all runs | 37.0 | first token at 36.8 s: reading at ~1,100 tok/s is the whole cost |
+| Haiku 5.5 stock (n=2) | right | 4.0 | |
+| Sonnet 5.5 stock (n=2) | right | 6.0 | $0.12 per answer at this length |
+
+All found the planted fact. The local cost of a long context is reading time: a fresh 40K-token
+context takes ~37 s on the Studio against 4–6 s for Claude. In a real agent session most of the
+context is cached from turn to turn, so this hits the first turn and any cache miss, not every
+turn. A 40K prompt fit at `-c 131072 --parallel 4`.
+
 ## Decision
 Recommended: stay on qwen3.6-35b-a3b-mtp (Omar decides). Qwen4 fixes most of the extraction
 errors, but writes ~1.5× slower even with MTP and, on this one extraction prompt, still scores
