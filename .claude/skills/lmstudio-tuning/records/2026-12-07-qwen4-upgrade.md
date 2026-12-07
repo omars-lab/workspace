@@ -41,9 +41,20 @@ shipped", not a raw API call. Answers saved under `records/out/*claude_*` for sc
 | C | qwen4-35b-a3b | GGUF Q4_K_M | B + --speculative-draft-mtp | only if the research says llama.cpp uses Qwen4's MTP head |
 | D | Qwen4 MLX 4bit | MLX | -c 131072 --parallel 4 | only with A unloaded; crash rule |
 
-## Quality (0–3 each, per prompt) — to fill after the swap
+## Quality (0–3 each, per prompt; scored by hand on run r2 of each, other runs spot-checked)
 | model | prompt | correctness | format | no-halluc. | tool-call | notes |
 |---|---|---|---|---|---|---|
+| qwen3.6-35b-a3b-mtp | agent-turn | 3 | 3 | 3 | 3 | right write_file, two sentences as asked |
+| claude-haiku-5-5 | agent-turn | 3 | 3 | 3 | 3 | same answer |
+| claude-sonnet-5-5 | agent-turn | 3 | 2 | 2 | 3 | right call, but repeats the file and remarks on a "benchmark script" that is not in the prompt |
+| qwen3.6-35b-a3b-mtp | kg-extract | 1 | 2 | 1 | – | names instead of ids in relations; "Lindqvist works_at Anders Falk"; puts the Data Cloud Summit in Stockholm (text does not say so); misses the Kvarn customer link and the Trino-vs-Snowflake competition |
+| claude-haiku-5-5 | kg-extract | 2 | 3 | 3 | – | complete; one wrong edge (Snowflake occurred_at the summit) |
+| claude-sonnet-5-5 | kg-extract | 3 | 3 | 3 | – | complete, ids used, notes past employment, gets the competition edge right |
+| qwen4-35b-a3b | both | | | | | after the swap window |
+
+So far: on a simple agent turn the current local model is as good as stock Haiku and Sonnet at a
+third of the wall time; on structured extraction it is clearly behind both. Extraction is where
+Qwen4 has to earn the switch. Two prompts are a thin sample: add more before deciding.
 
 ## Decision
 Pending. Switch = add qwen4-35b-a3b to `automation-hub/scripts/lmstudio/models.conf` in place
