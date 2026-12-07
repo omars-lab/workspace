@@ -129,6 +129,24 @@ context takes ~37 s on the Studio against 4–6 s for Claude. In a real agent se
 context is cached from turn to turn, so this hits the first turn and any cache miss, not every
 turn. A 40K prompt fit at `-c 131072 --parallel 4`.
 
+## One real task (17:26): fix a bug until the tests pass
+
+A throwaway project (`lib/invoice.py` + `tests/test_invoice.py`, 2 of 4 tests failing: missing
+currency → KeyError, unknown currency should raise ValueError). Same instruction for all: "Make the
+tests pass: python3 tests/test_invoice.py. Do not edit the tests." Tools: Read, Edit, that one
+command. Stock runs in Claude Code safe mode; the local run through `ccr default-claude-code` (the
+`claude-studio` path), confirmed in the Studio's server log.
+
+| setup | passed | tests untouched | turns | wall s | cost |
+|---|---|---|---|---|---|
+| Sonnet 5.5 stock | yes | yes | 6 | 22.5 | $0.058 |
+| Haiku 5.5 stock | yes | yes | 9 | 21.8 | $0.004 |
+| claude-studio → Qwen3.6 (local) | yes | yes | 7 | 28.7 | $0 (Claude Code shows $0.36: its own estimate for an unknown model name) |
+
+All three wrote the same fix (`inv.get("currency", "USD")`, then raise ValueError for an unknown
+code). On a small, well-specified bug the local route is as good and ~30% slower end to end.
+The router gateway was down and had to be started (`ccr start`, Node 22) first.
+
 ## Decision
 Recommended: stay on qwen3.6-35b-a3b-mtp (Omar decides). Qwen4 fixes most of the extraction
 errors, but writes ~1.5× slower even with MTP and, on this one extraction prompt, still scores

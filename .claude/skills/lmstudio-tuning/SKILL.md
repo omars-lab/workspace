@@ -150,8 +150,8 @@ model out come first.
    CLAUDE.md, skills, plugins or tools, so it is Claude as shipped, on the subscription login.
    Score both answers on the same 0–3 rubric. Compare **quality** and **wall seconds per
    answer**; tok/s over a network API is not comparable to local decode. Then run one real task
-   twice, once in `claude` and once in `claude-studio` (routed to the local model), and record
-   turns, wall time and whether it finished. Which Claude tier to compare against: the one the
+   both ways with `scripts/real-task.sh claude sonnet` and `scripts/real-task.sh studio <key>`
+   (needs the CCR gateway up), and record turns, wall time and whether it finished. Which Claude tier to compare against: the one the
    vendor's own announcement and the independent boards (section 4) put it next to; write down
    which boards said so, with dates.
 6. **Switch only with the record in hand** (section 5). The switch is the model's row in
@@ -166,6 +166,7 @@ model out come first.
 | `ab.sh` | loads each config in turn, benches it, logs | one lever at a time | `scripts/ab.sh "<key>" "<key>\|<lms load flags>" 3` |
 | `find-builds.sh` | vendor + lmstudio-community repos with file sizes | before any download of a new model | `scripts/find-builds.sh Qwen4 [Qwen]` |
 | `make-long-context.sh` | builds a ~30K-token prompt from local docs with a planted fact | long-context speed and recall | `scripts/make-long-context.sh /tmp/long.md 120000 <docs...>` |
+| `real-task.sh` | one real bug fix in a fresh copy of `prompts/realtask-invoice/`, on stock Claude or the local model via CCR; reports passed, tests untouched, turns, wall s | the real-task step in section 6 | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` |
 | `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
 
 ## Gotchas collected so far
