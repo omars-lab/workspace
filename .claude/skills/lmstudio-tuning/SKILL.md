@@ -136,6 +136,11 @@ model out come first.
    pages about the unlisted model), `lms unload qwen3.6-35b-a3b-mtp`, `lms load <candidate>
    -c 131072 --parallel 4 --identifier <candidate>`, bench, `lms unload <candidate>`, then run
    `scripts/lmstudio/warm-model.sh` on the Studio to put the kept model back.
+   **Gates before any speed lever** (from the Qwen4 research, 2026-12-07): wired memory stays
+   under the estimate with no whole-file `mlock` in the load log; thinking turns off with
+   `reasoning_effort` `none` *or* the model's own word (Qwen4: `off`); tool calls come back as
+   structured `tool_calls`, not text (LM Studio #2723); `--parallel 4` survives four requests at once.
+   A failed gate ends the window; record it and wait for the next engine.
 5. **Claude reference ("out of the box").** Run the same prompt files through stock Claude with
    `scripts/claude-ref.sh <haiku|sonnet|opus|fable> 3 <prompt>`: Claude Code in safe mode, no
    CLAUDE.md, skills, plugins or tools, so it is Claude as shipped, on the subscription login.
