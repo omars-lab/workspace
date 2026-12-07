@@ -1,16 +1,15 @@
 ---
 name: lmstudio-tuning
-description: Tune LM Studio on the Mac Studio (M3 Ultra, 96 GB) to balance speed and quality for local models — the lever table (engine, quant, context, flash attention, KV-cache quant, speculative decoding/MTP, parallel), a fixed-prompt A/B protocol with scripts that measure TTFT / prefill / decode tok/s, the leaderboards and places to web-search for "models of our time", and a decision-record format so results accumulate. Use when asking "is there a faster/better model or setting for the Studio", before switching the CCR default model, or whenever a local session feels slow or low-quality.
+description: Tune LM Studio on the Mac Studio (M3 Ultra, 96 GB) to balance speed and quality for local models — the lever table (engine, quant, context, flash attention, KV-cache quant, speculative decoding/MTP, parallel), a fixed-prompt A/B protocol with scripts that measure TTFT / prefill / decode tok/s, the leaderboards and places to web-search for "models of our time", and a decision-record format so results accumulate. Use when asking "is there a faster/better model or setting for the Studio", when a new model generation lands ("upgrade the Studio to Qwen4", "is the new Qwen out / can we run it"), to compare a local model with stock Claude ("how does it compare to Claude, which Claude model is it like"), before switching the CCR default model, or whenever a local session feels slow or low-quality.
 ---
 
 # LM Studio tuning loop (mac-studio)
 
 Goal: pick and configure local models with **measured numbers on our hardware**, not blog
-claims. The loop is *inspect → research → hypothesize → A/B → decide → record*. The
-`lmstudio-tuner` sub-agent runs this loop end to end; this skill is its reference.
+claims. The loop is *inspect → research → hypothesize → A/B → decide → record*. For a whole
+new model generation (e.g. Qwen3.x → Qwen4) and the comparison with stock Claude, follow section 6.
 
-Plan of record (objectives, baseline, open questions, sources):
-`.claude/plans/lmstudio-tuning.md`. Launch path + CCR isolation: **claude-studio-launch**.
+Past decisions live in `records/`. Launch path + CCR isolation: **claude-studio-launch**.
 Model *discovery* for the knowledge pipeline: **knowledge-manager:model-select**.
 
 ## 0. Baseline facts (re-verify with step 1 — they drift)
@@ -18,9 +17,10 @@ Model *discovery* for the knowledge pipeline: **knowledge-manager:model-select**
 | | |
 |---|---|
 | Studio | M3 Ultra, 96 GB unified; ssh `mac-studio`; API `http://192.168.1.131:1234` |
-| LM Studio | 0.4.23; engines llama.cpp-Metal 2.31 (GGUF) + MLX 1.11 (MLX), chosen by model format |
+| LM Studio | 0.4.29 (2026-12-07); engines llama.cpp-Metal 2.83.0 (GGUF) + MLX 1.15.2 (MLX), chosen by model format |
 | `lms` | `/Applications/LM Studio.app/Contents/Resources/app/.webpack/lms` |
-| RAM rule | resident models ≤ ~75% of RAM (~72 GB); one big model + one small draft is fine |
+| RAM rule | wired memory ≤ 72 GiB, checked by the warm job before every load (`WARM_MAX_WIRED_GIB`); the kept models are ~36 GiB wired |
+| Crash rule | The Studio has restarted itself 7 times when wired memory ran out; 6 came after an **MLX** model loaded next to the kept 35B. Only models in `automation-hub/scripts/lmstudio/models.conf` stay loaded, all GGUF; anything else pages Omar. Why: `automation-hub/docs/issues/2026-11-30-studio-watchdog-panics.md`. Always load test models by hand with `-c` (never let a bench call JIT-load one at its full context), and test an MLX build only with the kept 35B unloaded. |
 | Interactive bar | > 30 tok/s decode feels live; 8–30 is batch-only; TTFT < 2 s warm for agent loops |
 
 Apple Silicon is memory-bandwidth-bound: **MoE models** (35B-A3B, 30B-A3B) decode near
@@ -111,7 +111,62 @@ decision where it lives:
   LaunchAgent on the Studio: `automation-hub/scripts/lmstudio/warm-model.sh` (+ `install-warm-model.sh`).
   Current standard: `-c 131072 --parallel 4`, no TTL, checked every 15 min and at login.
 
+## 6. Upgrading to a new model generation (and how it stacks up against Claude)
+
+Use when a new family lands (Qwen4, the next Gemma, ...). The cheap checks that can rule the
+model out come first.
+
+1. **Find the real builds, not look-alikes.** Only the vendor's own Hugging Face org and
+   `lmstudio-community` (LM Studio's own team) count; random "Qwen4-27B" repos are often fakes.
+   `scripts/find-builds.sh <name>` lists both orgs' repos with the size of every file.
+2. **Size the fit from the real file sizes**, not params × bits: new architectures carry extra
+   tables (Qwen4-35B-A3B has a ~20B n-gram embedding table, so its Q4_K_M is 36 GB, not ~20).
+   Budget = file + KV cache at the context you load + whatever else stays resident (the
+   embedding model, ~5 GB) ≤ ~72 GB. Confirm with `lms load <key> --estimate-only -c 131072`.
+3. **Can the engine run it?** `lms runtime ls` for engine versions; download the smallest
+   official build (`lms get <hf-url>@q4_k_m --gguf -y`), try `--estimate-only`, then a real
+   load. "Unknown architecture" means waiting for a newer engine (`lms runtime update`); record
+   the version you are waiting for and stop there.
+4. **Re-bench the current model the same day** (engines drift between months), then the new
+   one, one lever at a time with `ab.sh`: GGUF vs MLX → quant (Q4 / Q6 / MLX 4/6-bit) → MTP
+   (MLX only; it did nothing on llama.cpp-Metal) → context and parallel. Check that
+   `reasoning_effort: none` still turns thinking off on the new model.
+   **A test window is a swap**, because a ~36 GB candidate plus the kept models passes the 72 GiB
+   wired limit: agree a time with Omar (it interrupts `claude-studio` sessions and the warm job
+   pages about the unlisted model), `lms unload qwen3.6-35b-a3b-mtp`, `lms load <candidate>
+   -c 131072 --parallel 4 --identifier <candidate>`, bench, `lms unload <candidate>`, then run
+   `scripts/lmstudio/warm-model.sh` on the Studio to put the kept model back.
+5. **Claude reference ("out of the box").** Run the same prompt files through stock Claude with
+   `scripts/claude-ref.sh <haiku|sonnet|opus|fable> 3 <prompt>`: Claude Code in safe mode, no
+   CLAUDE.md, skills, plugins or tools, so it is Claude as shipped, on the subscription login.
+   Score both answers on the same 0–3 rubric. Compare **quality** and **wall seconds per
+   answer**; tok/s over a network API is not comparable to local decode. Then run one real task
+   twice, once in `claude` and once in `claude-studio` (routed to the local model), and record
+   turns, wall time and whether it finished. Which Claude tier to compare against: the one the
+   vendor's own announcement and the independent boards (section 4) put it next to; write down
+   which boards said so, with dates.
+6. **Switch only with the record in hand** (section 5). The switch is `WARM_MODEL=<key>` for
+   `warm-model.sh` plus the CCR default; keep the old model on disk until a week of real
+   sessions has passed.
+
+## Scripts — when to use each
+
+| Script | What it does | When | Command |
+|---|---|---|---|
+| `bench.sh` | TTFT / prefill / decode for one model on LM Studio, N runs | any speed number | `scripts/bench.sh <key> 3 [prompt] [max_tokens]` |
+| `ab.sh` | loads each config in turn, benches it, logs | one lever at a time | `scripts/ab.sh "<key>" "<key>\|<lms load flags>" 3` |
+| `find-builds.sh` | vendor + lmstudio-community repos with file sizes | before any download of a new model | `scripts/find-builds.sh Qwen4 [Qwen]` |
+| `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
+
 ## Gotchas collected so far
+
+- `lms runtime get <engine>@<ver> -y` **selects** the new engine as it installs, even though it
+  prints "Select the runtime using: …" (seen 2026-12-07, 2.83.0 → 2.86.1). The kept models then
+  reload on it after any restart. Run `lms runtime select <engine>@<old>` straight after unless
+  you mean to switch; `lms runtime update --all --dry-run` shows what is on offer safely.
+- A new architecture can be listed and estimated (`lms ls` shows it, `--estimate-only` gives a
+  number) by an engine that cannot run it. Only a real load proves support; check the engine's
+  llama.cpp build number against the release that added the architecture first.
 
 - **Thinking is the biggest lever for agent turns.** Qwen3.5 reasoning models burn 300–1000+
   `reasoning_tokens` before a 5-token answer. `"reasoning_effort": "none"` in the request body
