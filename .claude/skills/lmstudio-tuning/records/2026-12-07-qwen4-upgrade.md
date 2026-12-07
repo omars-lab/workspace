@@ -131,7 +131,7 @@ turn. A 40K prompt fit at `-c 131072 --parallel 4`.
 
 ## One real task (17:26): fix a bug until the tests pass
 
-A throwaway project (`lib/invoice.py` + `tests/test_invoice.py`, 2 of 4 tests failing: missing
+A throwaway project (`app/invoice.py` + `tests/test_invoice.py` (called `lib/` in these runs), 2 of 4 tests failing: missing
 currency → KeyError, unknown currency should raise ValueError). Same instruction for all: "Make the
 tests pass: python3 tests/test_invoice.py. Do not edit the tests." Tools: Read, Edit, that one
 command. Stock runs in Claude Code safe mode; the local run through `ccr default-claude-code` (the

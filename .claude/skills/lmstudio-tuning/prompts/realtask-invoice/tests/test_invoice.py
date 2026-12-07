@@ -1,7 +1,7 @@
 """Run with: python3 tests/test_invoice.py  (prints PASS/FAIL per test, exits 1 on any failure)"""
 import sys, pathlib, traceback
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from lib.invoice import total, subtotal
+from app.invoice import total, subtotal
 
 
 def inv(**kw):
