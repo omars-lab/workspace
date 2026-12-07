@@ -47,7 +47,7 @@ shipped", not a raw API call. Answers saved under `records/out/*claude_*` for sc
 |---|---|---|---|---|
 | A | qwen3.6-35b-a3b-mtp | GGUF Q4 | -c 131072 --parallel 4 | today's default (baseline above) |
 | B | qwen4-35b-a3b | GGUF Q4_K_M | -c 131072 --parallel 4 | same flags as A |
-| C | qwen4-35b-a3b | GGUF Q4_K_M | B + --speculative-draft-mtp | depth 1 only: our file has the old MTP head (Qwen updated it Dec 7); re-download before a fair MTP test |
+| C | qwen4-35b-a3b | GGUF Q4_K_M | B + --speculative-draft-mtp | `--speculative-draft-mtp` with LM Studio's default depth (no depth flag passed); our file has the old MTP head (Qwen updated it Dec 7); re-download before a fair MTP test |
 | D | Qwen4 MLX 4bit | MLX | – | out: MLX 1.15.2 cannot run it, 1.16.0 unproven, and MLX is behind 6 of 7 crashes |
 
 ## Quality (0–3 each, per prompt; scored by hand on run r2 of each, other runs spot-checked)
@@ -69,7 +69,7 @@ Qwen4 has to earn the switch. Two prompts are a thin sample: add more before dec
 ## Swap window results (engine 2.86.1, Q4_K_M, -c 131072 --parallel 4, thinking off)
 
 Gates, all passed:
-- Memory: 46.8 GiB wired with Qwen4 + embedder (estimate 39.8 GiB for the model); no mlock lines.
+- Memory: 46.8 GiB wired with Qwen4 + embedder (estimate 39.8 GiB for the model); no mlock lines. With MTP on: **48.3 GiB**, just over the checker's suggested 48 GiB gate, well under the 72 GiB limit. The four-at-once check ran without MTP only.
 - Thinking off: `reasoning_effort: "none"` works (0 reasoning tokens); `"off"` returns **HTTP 400**. The router's current setting carries over.
 - Tool calls: a `tools` request came back as structured `tool_calls`, `finish_reason: tool_calls`.
 - Four extraction requests at once: all finished, 19.5 s together (~41 tok/s each).
@@ -89,13 +89,21 @@ Speed (medians, n=3, nocache):
 | extraction, s/answer | 3.7 | 11.1 | 8.4 | 12.4 | 6.1 |
 | extraction quality (correct/format/no-halluc.) | 1/2/1 | 2/2/3 | (same model) | 3/3/3 | 3/3/3 |
 
-MTP **does** pay on Qwen4 with engine 2.86.1 (+36% decode), unlike Qwen3.6 on 2.31. Qwen4 also
-writes ~45% more tokens per extraction (803 vs ~550).
+MTP **does** pay on Qwen4 with engine 2.86.1 (+36% decode), unlike Qwen3.6 on 2.31. The stable gap
+is writing speed: 95–102 vs 144–159 tok/s, about 1.5× slower. The extraction wall time gap (2.3×)
+is bigger because Qwen4 writes ~45% more tokens (803 vs ~550): it pretty-prints the JSON over many
+lines and adds a code fence, which a stricter prompt or `response_format` might cut.
+
+Tested setup: Q4_K_M, 131K x4, thinking off, MTP off/on. **Not tested:** other context or
+parallel values, thinking "low", Qwen's recommended sampling, Qwen's updated MTP file (Dec 7),
+`response_format` JSON schema. Q6_K was not run: at 51 GB it breaks the 48 GiB cap planned in
+`models.conf` / `gpu-wired-limit.sh`.
 
 ## Decision
-Stay on qwen3.6-35b-a3b-mtp. Qwen4 fixes most of the extraction errors but is 2.3× slower per
-extraction even with MTP, and still below stock Haiku and Sonnet on quality. It misses the
-"within 15% of today's wall time" bar by a wide margin. Two prompts are a thin sample; the quality
+Recommended: stay on qwen3.6-35b-a3b-mtp (Omar decides). Qwen4 fixes most of the extraction
+errors, but writes ~1.5× slower even with MTP and, on this one extraction prompt, still scores
+below stock Haiku and Sonnet. It misses the checker's suggested bar (wall time within 15% of
+today's) by a wide margin. Two prompts are a thin sample; the quality
 gain is real but not enough on its own.
 
 Worth a second look when: an LM Studio engine built on llama.cpp after Dec 7 ships (Metal and
@@ -103,6 +111,6 @@ MTP fixes, and Qwen's updated MTP head, which needs a re-download); or for the e
 only, where speed matters less than quality (run it as a separate, on-demand job, never next to
 the kept 35B).
 
-Previously planned: Switch = add qwen4-35b-a3b to `automation-hub/scripts/lmstudio/models.conf` in place
+If switched later: add qwen4-35b-a3b to `automation-hub/scripts/lmstudio/models.conf` in place
 of the 35B, plus the CCR default. Re-test when: LM Studio / engine upgrade, a Qwen4 27B or
 smaller official release.
