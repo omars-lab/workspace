@@ -1,0 +1,23 @@
+{
+ "model": "qwen3.6-35b-a3b-mtp",
+ "label": "baseline-2026-12-07",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/agent-read-first.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.227,
+  "prefill_tps": 1087.6,
+  "decode_tps": 111.7,
+  "prompt_tokens": 247,
+  "completion_tokens": 33,
+  "reasoning_tokens": 0,
+  "wall_s": 0.523,
+  "finish_reason": "stop",
+  "run": 2,
+  "cold": false
+ },
+ "content": "{\n  \"tool\": \"read_file\",\n  \"arguments\": {\n    \"path\": \"lib/invoice.py\"\n  }\n}",
+ "reasoning": "",
+ "tool_calls": []
+}

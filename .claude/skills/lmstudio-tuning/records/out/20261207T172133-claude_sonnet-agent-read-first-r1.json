@@ -1,0 +1,17 @@
+{
+ "model": "claude:sonnet",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/agent-read-first.md",
+ "metrics": {
+  "run": 1,
+  "wall_s": 4.25,
+  "api_s": 3.24,
+  "input_tokens": 2,
+  "output_tokens": 95,
+  "cost_usd": 0.0073645,
+  "model_used": "claude-sonnet-5-5"
+ },
+ "content": "I haven't read lib/invoice.py yet, so I can't write a correct full-file replacement. The next step is to read the file and the failing test to see what default currency or behavior is expected.\n\n```json\n{\"tool\": \"read_file\", \"args\": {\"path\": \"lib/invoice.py\"}}\n```",
+ "reasoning": "",
+ "tool_calls": []
+}

@@ -1,0 +1,23 @@
+{
+ "model": "qwen3.6-35b-a3b-mtp",
+ "label": "baseline-2026-12-07",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-3.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.247,
+  "prefill_tps": 873.6,
+  "decode_tps": 160.8,
+  "prompt_tokens": 216,
+  "completion_tokens": 519,
+  "reasoning_tokens": 0,
+  "wall_s": 3.476,
+  "finish_reason": "stop",
+  "run": 2,
+  "cold": false
+ },
+ "content": "{\n\"entities\": [\n{\"id\": \"1\", \"type\": \"Org\", \"name\": \"Brightwater Food Co-op\"},\n{\"id\": \"2\", \"type\": \"Place\", \"name\": \"Ashford\"},\n{\"id\": \"3\", \"type\": \"Product\", \"name\": \"Fernleaf\"},\n{\"id\": \"4\", \"type\": \"Person\", \"name\": \"Dana Okafor\"},\n{\"id\": \"5\", \"type\": \"Person\", \"name\": \"Lee Brandt\"},\n{\"id\": \"6\", \"type\": \"Org\", \"name\": \"Ashford Market\"},\n{\"id\": \"7\", \"type\": \"Org\", \"name\": \"Pantry Link network\"},\n{\"id\": \"8\", \"type\": \"Event\", \"name\": \"Harvest Fair dispute\"}\n],\n\"relations\": [\n{\"from\": \"Brightwater Food Co-op\", \"to\": \"Ashford\", \"type\": \"located_in\", \"evidence\": \"The Brightwater Food Co-op in Ashford\"},\n{\"from\": \"Brightwater Food Co-op\", \"to\": \"Fernleaf\", \"type\": \"uses\", \"evidence\": \"runs on Fernleaf, an inventory app\"},\n{\"from\": \"Dana Okafor\", \"to\": \"Fernleaf\", \"type\": \"founded\", \"evidence\": \"built by two members, Dana Okafor and Lee Brandt\"},\n{\"from\": \"Lee Brandt\", \"to\": \"Fernleaf\", \"type\": \"founded\", \"evidence\": \"built by two members, Dana Okafor and Lee Brandt\"},\n{\"from\": \"Dana Okafor\", \"to\": \"Ashford Market\", \"type\": \"competes_with\", \"evidence\": \"The co-op's rival, Ashford Market\"},\n{\"from\": \"Ashford Market\", \"to\": \"Pantry Link network\", \"type\": \"uses\", \"evidence\": \"buys its stock through the regional Pantry Link network\"},\n{\"from\": \"Brightwater Food Co-op\", \"to\": \"Pantry Link network\", \"type\": \"part_of\", \"evidence\": \"which the co-op left in 2024\"},\n{\"from\": \"Harvest Fair dispute\", \"to\": \"Brightwater Food Co-op\", \"type\": \"related_to\", \"evidence\": \"after the Harvest Fair dispute\"}\n]\n}",
+ "reasoning": "",
+ "tool_calls": []
+}

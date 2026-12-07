@@ -1,0 +1,17 @@
+{
+ "model": "claude:haiku",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-3.md",
+ "metrics": {
+  "run": 1,
+  "wall_s": 4.13,
+  "api_s": 3.14,
+  "input_tokens": 2,
+  "output_tokens": 816,
+  "cost_usd": 0.00075088,
+  "model_used": "claude-haiku-5-5"
+ },
+ "content": "{\"entities\":[{\"id\":\"e1\",\"type\":\"Org\",\"name\":\"Brightwater Food Co-op\"},{\"id\":\"e2\",\"type\":\"Place\",\"name\":\"Ashford\"},{\"id\":\"e3\",\"type\":\"Product\",\"name\":\"Fernleaf\"},{\"id\":\"e4\",\"type\":\"Person\",\"name\":\"Dana Okafor\"},{\"id\":\"e5\",\"type\":\"Person\",\"name\":\"Lee Brandt\"},{\"id\":\"e6\",\"type\":\"Org\",\"name\":\"Ashford Market\"},{\"id\":\"e7\",\"type\":\"Org\",\"name\":\"Pantry Link\"},{\"id\":\"e8\",\"type\":\"Event\",\"name\":\"Harvest Fair dispute\"},{\"id\":\"e9\",\"type\":\"Org\",\"name\":\"City Council\"}],\"relations\":[{\"from\":\"e1\",\"to\":\"e2\",\"type\":\"located_in\",\"evidence\":\"The Brightwater Food Co-op in Ashford\"},{\"from\":\"e1\",\"to\":\"e3\",\"type\":\"uses\",\"evidence\":\"The Brightwater Food Co-op in Ashford runs on Fernleaf\"},{\"from\":\"e3\",\"to\":\"e4\",\"type\":\"related_to\",\"evidence\":\"Fernleaf, an inventory app built by two members, Dana Okafor and Lee Brandt\"},{\"from\":\"e3\",\"to\":\"e5\",\"type\":\"related_to\",\"evidence\":\"Fernleaf, an inventory app built by two members, Dana Okafor and Lee Brandt\"},{\"from\":\"e4\",\"to\":\"e1\",\"type\":\"works_at\",\"evidence\":\"built by two members, Dana Okafor and Lee Brandt (members of the co-op)\"},{\"from\":\"e5\",\"to\":\"e1\",\"type\":\"works_at\",\"evidence\":\"built by two members, Dana Okafor and Lee Brandt; Brandt kept maintaining it alone\"},{\"from\":\"e4\",\"to\":\"e9\",\"type\":\"works_at\",\"evidence\":\"When Okafor moved to the city council\"},{\"from\":\"e6\",\"to\":\"e1\",\"type\":\"competes_with\",\"evidence\":\"The co-op's rival, Ashford Market\"},{\"from\":\"e6\",\"to\":\"e7\",\"type\":\"uses\",\"evidence\":\"Ashford Market buys its stock through the regional Pantry Link network\"},{\"from\":\"e1\",\"to\":\"e7\",\"type\":\"related_to\",\"evidence\":\"which the co-op left in 2024 after the Harvest Fair dispute\"},{\"from\":\"e1\",\"to\":\"e8\",\"type\":\"related_to\",\"evidence\":\"which the co-op left in 2024 after the Harvest Fair dispute\"}]}",
+ "reasoning": "",
+ "tool_calls": []
+}

@@ -1,0 +1,17 @@
+{
+ "model": "claude:haiku",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/agent-read-first.md",
+ "metrics": {
+  "run": 2,
+  "wall_s": 2.08,
+  "api_s": 1.27,
+  "input_tokens": 2,
+  "output_tokens": 181,
+  "cost_usd": 0.0001398,
+  "model_used": "claude-haiku-5-5"
+ },
+ "content": "I need to read `lib/invoice.py` before editing, so I can see how `total` handles a missing currency and whether `SYMBOLS` or the test expects a default. I'm not writing anything yet.\n\n```json\n{\"tool\": \"read_file\", \"path\": \"lib/invoice.py\"}\n```",
+ "reasoning": "",
+ "tool_calls": []
+}

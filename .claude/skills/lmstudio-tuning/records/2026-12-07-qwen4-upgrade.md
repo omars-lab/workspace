@@ -99,6 +99,23 @@ parallel values, thinking "low", Qwen's recommended sampling, Qwen's updated MTP
 `response_format` JSON schema. Q6_K was not run: at 51 GB it breaks the 48 GiB cap planned in
 `models.conf` / `gpu-wired-limit.sh`.
 
+## Wider prompt set (added 17:18, Qwen3.6 vs stock Claude; Qwen4 not loaded for these)
+
+New prompts with traps, scored against `prompts/keys.md` (run r2 of 3; scores correct/format/no-halluc.):
+
+| prompt | Qwen3.6 s | Qwen3.6 score | Haiku s | Haiku score | Sonnet s | Sonnet score |
+|---|---|---|---|---|---|---|
+| kg-extract-2 (a denial: "did not join") | 4.7 | 2/3/3 — Porto lab edge reversed, no Porto place | 11.2 | 3/3/3 | 5.6 | 3/3/3 |
+| kg-extract-3 (a past state: "left in 2024") | 3.5 | 1/2/1 — says the co-op is still part of Pantry Link; "Okafor competes_with Ashford Market"; names not ids | 4.1 | 3/3/3 | 6.7 | 3/3/3 |
+| kg-extract-4 (vendor, not partner) | 3.8 | 2/2/3 — Fjell part_of GridHarbor reversed; misses Denmark; names not ids | 8.6 | 3/3/3 | 5.1 | 3/3/3 |
+| agent-read-first (read before writing) | 0.5 | 3/3/3, valid call | 2.4 | 3/3/3 | 3.1 | 3/3/3 |
+
+All three passed the denial and the vendor-not-partner trap. Qwen3.6 fell for the past-state trap
+and reversed an edge in two of three texts; Haiku and Sonnet made no key errors on any of the four.
+Across five extraction texts the gap between Qwen3.6 and stock Claude is consistent; on agent
+next-step choices there is none. Qwen4's single extraction score (2/2/3) sits between them; run
+these prompts on Qwen4 in the next window.
+
 ## Decision
 Recommended: stay on qwen3.6-35b-a3b-mtp (Omar decides). Qwen4 fixes most of the extraction
 errors, but writes ~1.5× slower even with MTP and, on this one extraction prompt, still scores

@@ -1,0 +1,23 @@
+{
+ "model": "qwen3.6-35b-a3b-mtp",
+ "label": "baseline-2026-12-07",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-2.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.247,
+  "prefill_tps": 952.4,
+  "decode_tps": 163.8,
+  "prompt_tokens": 235,
+  "completion_tokens": 832,
+  "reasoning_tokens": 0,
+  "wall_s": 5.327,
+  "finish_reason": "stop",
+  "run": 2,
+  "cold": false
+ },
+ "content": "{\n  \"entities\": [\n    {\n      \"id\": \"priya_nadkarni\",\n      \"type\": \"Person\",\n      \"name\": \"Priya Nadkarni\"\n    },\n    {\n      \"id\": \"halden_robotics\",\n      \"type\": \"Org\",\n      \"name\": \"Halden Robotics\"\n    },\n    {\n      \"id\": \"corvid_systems\",\n      \"type\": \"Org\",\n      \"name\": \"Corvid Systems\"\n    },\n    {\n      \"id\": \"lisbon\",\n      \"type\": \"Place\",\n      \"name\": \"Lisbon\"\n    },\n    {\n      \"id\": \"porto_lab\",\n      \"type\": \"Org\",\n      \"name\": \"Porto lab\"\n    },\n    {\n      \"id\": \"roboconf_2026\",\n      \"type\": \"Event\",\n      \"name\": \"RoboConf 2026\"\n    },\n    {\n      \"id\": \"tomas_weir\",\n      \"type\": \"Person\",\n      \"name\": \"Tomas Weir\"\n    },\n    {\n      \"id\": \"vela_simulator\",\n      \"type\": \"Product\",\n      \"name\": \"Vela simulator\"\n    },\n    {\n      \"id\": \"warehouse_picking_arms\",\n      \"type\": \"Product\",\n      \"name\": \"warehouse-picking arms\"\n    },\n    {\n      \"id\": \"stratus_suite\",\n      \"type\": \"Product\",\n      \"name\": \"Stratus suite\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"from\": \"priya_nadkarni\",\n      \"to\": \"corvid_systems\",\n      \"type\": \"works_at\",\n      \"evidence\": \"she stayed at Corvid Systems in Lisbon, where she leads the perception group\"\n    },\n    {\n      \"from\": \"corvid_systems\",\n      \"to\": \"lisbon\",\n      \"type\": \"located_in\",\n      \"evidence\": \"Corvid Systems in Lisbon\"\n    },\n    {\n      \"from\": \"halden_robotics\",\n      \"to\": \"porto_lab\",\n      \"type\": \"part_of\",\n      \"evidence\": \"Halden had announced its Porto lab\"\n    },\n    {\n      \"from\": \"porto_lab\",\n      \"to\": \"roboconf_2026\",\n      \"type\": \"occurred_at\",\n      \"evidence\": \"announced its Porto lab at RoboConf 2026\"\n    },\n    {\n      \"from\": \"tomas_weir\",\n      \"to\": \"halden_robotics\",\n      \"type\": \"founded\",\n      \"evidence\": \"its founder, Tomas Weir\"\n    },\n    {\n      \"from\": \"porto_lab\",\n      \"to\": \"vela_simulator\",\n      \"type\": \"uses\",\n      \"evidence\": \"the lab would use Corvid's open Vela simulator\"\n    },\n    {\n      \"from\": \"corvid_systems\",\n      \"to\": \"halden_robotics\",\n      \"type\": \"competes_with\",\n      \"evidence\": \"Corvid and Halden both sell warehouse-picking arms\"\n    },\n    {\n      \"from\": \"vela_simulator\",\n      \"to\": \"stratus_suite\",\n      \"type\": \"part_of\",\n      \"evidence\": \"Vela was folded into Corvid's paid Stratus suite\"\n    }\n  ]\n}",
+ "reasoning": "",
+ "tool_calls": []
+}
