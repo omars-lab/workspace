@@ -169,6 +169,10 @@ model out come first.
 
 ## Gotchas collected so far
 
+- **Qwen4 (2026-12-07, engine 2.86.1):** `reasoning_effort: "none"` turns thinking off; the
+  model's own word `"off"` gets HTTP 400 from LM Studio. MTP *does* pay here (+36% decode),
+  unlike Qwen3.6 on the older engine, so re-test MTP per model and engine, not once.
+
 - `lms runtime get <engine>@<ver> -y` **selects** the new engine as it installs, even though it
   prints "Select the runtime using: …" (seen 2026-12-07, 2.83.0 → 2.86.1). The kept models then
   reload on it after any restart. Run `lms runtime select <engine>@<old>` straight after unless

@@ -1,6 +1,6 @@
 # 2026-12-07 — Qwen4-35B-A3B as the Studio's default, and how it compares with stock Claude
 
-**Status:** in progress. Fit and baseline done; the swap test is waiting on a time agreed with Omar.
+**Status:** tested 2026-12-07, 16:45–16:49 swap window (Omar's go). **Decision: stay on qwen3.6-35b-a3b-mtp for now.**
 
 **Hypothesis:** Qwen4-35B-A3B (released 2026-12-03) beats qwen3.6-35b-a3b-mtp on quality for
 agent turns and extraction at an acceptable speed cost, and fits the Studio's memory rules.
@@ -59,13 +59,50 @@ shipped", not a raw API call. Answers saved under `records/out/*claude_*` for sc
 | qwen3.6-35b-a3b-mtp | kg-extract | 1 | 2 | 1 | – | names instead of ids in relations; "Lindqvist works_at Anders Falk"; puts the Data Cloud Summit in Stockholm (text does not say so); misses the Kvarn customer link and the Trino-vs-Snowflake competition |
 | claude-haiku-5-5 | kg-extract | 3 | 3 | 3 | – | complete; Kvarn customer and competition edges present (default effort) |
 | claude-sonnet-5-5 | kg-extract | 3 | 3 | 3 | – | complete, ids used, notes past employment, gets the competition edge right |
-| qwen4-35b-a3b | both | | | | | after the swap window |
+| qwen4-35b-a3b | agent-turn | 3 | 3 | 3 | 3 | right write_file, short note |
+| qwen4-35b-a3b | kg-extract | 2 | 2 | 3 | – | ids used, customer link present, nothing made up; misses the competition edge; wraps the JSON in a code fence despite "Return ONLY JSON" |
 
 So far (this compares the **current Qwen3.6**, not Qwen4, with stock Claude): on a simple agent
 turn it is as good as stock Haiku and Sonnet at about a third of the wall time; on structured extraction it is clearly behind both. Extraction is where
 Qwen4 has to earn the switch. Two prompts are a thin sample: add more before deciding.
 
+## Swap window results (engine 2.86.1, Q4_K_M, -c 131072 --parallel 4, thinking off)
+
+Gates, all passed:
+- Memory: 46.8 GiB wired with Qwen4 + embedder (estimate 39.8 GiB for the model); no mlock lines.
+- Thinking off: `reasoning_effort: "none"` works (0 reasoning tokens); `"off"` returns **HTTP 400**. The router's current setting carries over.
+- Tool calls: a `tools` request came back as structured `tool_calls`, `finish_reason: tool_calls`.
+- Four extraction requests at once: all finished, 19.5 s together (~41 tok/s each).
+
+Speed (medians, n=3, nocache):
+```
+{"model": "qwen4-35b-a3b", "label": "qwen4-q4km-2.86.1", "prompt_file": "kg-extract.md", "median_ttft_s": 0.42, "median_prefill_tps": 602.6, "median_decode_tps": 75.3}
+{"model": "qwen4-35b-a3b", "label": "qwen4-q4km-2.86.1", "prompt_file": "agent-turn.md", "median_ttft_s": 0.35, "median_prefill_tps": 943.2, "median_decode_tps": 74.3}
+{"model": "qwen4-35b-a3b", "label": "qwen4-q4km-2.86.1-mtp", "prompt_file": "kg-extract.md", "median_ttft_s": 0.51, "median_prefill_tps": 501.3, "median_decode_tps": 102.3}
+{"model": "qwen4-35b-a3b", "label": "qwen4-q4km-2.86.1-mtp", "prompt_file": "agent-turn.md", "median_ttft_s": 0.38, "median_prefill_tps": 880.8, "median_decode_tps": 94.8}
+```
+
+| | qwen3.6 (today) | Qwen4 | Qwen4 + MTP | Haiku 5.5 stock | Sonnet 5.5 stock |
+|---|---|---|---|---|---|
+| decode tok/s | 144–159 | 75 | 95–102 | – | – |
+| agent turn, s/answer | 2.1 | 3.9 | 3.2 | 5.7 | 6.1 |
+| extraction, s/answer | 3.7 | 11.1 | 8.4 | 12.4 | 6.1 |
+| extraction quality (correct/format/no-halluc.) | 1/2/1 | 2/2/3 | (same model) | 3/3/3 | 3/3/3 |
+
+MTP **does** pay on Qwen4 with engine 2.86.1 (+36% decode), unlike Qwen3.6 on 2.31. Qwen4 also
+writes ~45% more tokens per extraction (803 vs ~550).
+
 ## Decision
-Pending. Switch = add qwen4-35b-a3b to `automation-hub/scripts/lmstudio/models.conf` in place
+Stay on qwen3.6-35b-a3b-mtp. Qwen4 fixes most of the extraction errors but is 2.3× slower per
+extraction even with MTP, and still below stock Haiku and Sonnet on quality. It misses the
+"within 15% of today's wall time" bar by a wide margin. Two prompts are a thin sample; the quality
+gain is real but not enough on its own.
+
+Worth a second look when: an LM Studio engine built on llama.cpp after Dec 7 ships (Metal and
+MTP fixes, and Qwen's updated MTP head, which needs a re-download); or for the extraction batch
+only, where speed matters less than quality (run it as a separate, on-demand job, never next to
+the kept 35B).
+
+Previously planned: Switch = add qwen4-35b-a3b to `automation-hub/scripts/lmstudio/models.conf` in place
 of the 35B, plus the CCR default. Re-test when: LM Studio / engine upgrade, a Qwen4 27B or
 smaller official release.
