@@ -50,7 +50,7 @@ ssh mac-studio "$LMS load <model> --estimate-only -c 65536"   # memory before co
 | **Flash Attention** | GUI per-model default (no CLI flag found) | Set explicitly **On** (not Auto) for GGUF; speeds prefill, required for KV quant. |
 | **KV-cache quant** | GUI per-model default | **Q8_0** on GGUF: less RAM, faster prefill, negligible quality loss. MLX KV quant had model compat issues — test. |
 | **Prefill / eval batch** | GUI | 512 → 2048–8192 reported ≈1.5× prefill on MLX. |
-| **Speculative decoding: MTP** | `lms load --speculative-draft-mtp` | Qwen3.5/3.6/Gemma-4 ship MTP heads. Reported ≈1.4–2.6× via MLX; a **net loss on llama.cpp-Metal**. Only pays with acceptance ≥ ~60–70% and low-entropy output (code, JSON). |
+| **Speculative decoding: MTP** | `lms load --speculative-draft-mtp` | Qwen3.5/3.6/Gemma-4 ship MTP heads. Reported ≈1.4–2.6× via MLX. On llama.cpp-Metal it did nothing in Sept 2026 but pays now (Dec 2026: Qwen3.6 97 → 172 tok/s on llama-server, LM Studio turns it on for this model). Only pays with acceptance ≥ ~60–70% and low-entropy output (code, JSON). |
 | **Speculative decoding: draft model** | `--speculative-draft-simple --speculative-draft-model <0.5–1B same family>` + `--speculative-draft-max-tokens 2–8` | Same caveats; draft must fit in RAM alongside target. |
 | **Parallel** | `lms load --parallel N` | Continuous batching (0.4.0+). Raises total throughput for fan-out sub-agents, lowers per-stream speed. Sweep 1/2/4/8. |
 | **TTL / keep loaded** | `--ttl s` | Set long TTL on the CCR default so the first turn of a session isn't a cold load. |
@@ -125,11 +125,21 @@ model out come first.
    embedding model, ~5 GB) ≤ ~72 GB. Confirm with `lms load <key> --estimate-only -c 131072`.
 3. **Can the engine run it?** `lms runtime ls` for engine versions; download the smallest
    official build (`lms get <hf-url>@q4_k_m --gguf -y`), try `--estimate-only`, then a real
-   load. "Unknown architecture" means waiting for a newer engine (`lms runtime update`); record
-   the version you are waiting for and stop there.
+   load. "Unknown architecture" means a newer engine is needed (`lms runtime update`). If LM
+   Studio has none yet, **don't wait: run llama.cpp's own server** for the test window. Its
+   official Mac build is published within hours of each fix
+   (`gh api repos/ggml-org/llama.cpp/releases`, asset `llama-<tag>-bin-macos-arm64.tar.gz`),
+   unpacked on the Studio under `~/opt/llama.cpp/<tag>/` (no Homebrew there), and pointed at the
+   GGUF already in `~/.lmstudio/models`:
+   `llama-server -m <file.gguf> --alias <name> -c 131072 -np 4 --kv-unified -ngl 999 -fa on
+   --reasoning off [--spec-type draft-mtp] --host 0.0.0.0 --port 8089`
+   (this matches LM Studio's own `-c 131072 --parallel 4` load). Unload the LM Studio copy first
+   and stop the server (`pkill -f "llama-server.*--port 8089"`, check it is gone) before the
+   kept model reloads. Measure it with `compare-setup.sh`; design and results in
+   `automation-hub/docs/local-model-serving-design.md`.
 4. **Re-bench the current model the same day** (engines drift between months), then the new
    one, one lever at a time with `ab.sh`: GGUF vs MLX → quant (Q4 / Q6 / MLX 4/6-bit) → MTP
-   (MLX only; it did nothing on llama.cpp-Metal) → context and parallel. Check that
+   (re-test per model and engine; it now pays on llama.cpp too) → context and parallel. Check that
    `reasoning_effort: none` still turns thinking off on the new model.
    **A test window is a swap**, because a ~36 GB candidate plus the kept models passes the 72 GiB
    wired limit: agree a time with Omar (it interrupts `claude-studio` sessions and the warm job
@@ -170,7 +180,8 @@ model out come first.
 | `ab.sh` | loads each config in turn, benches it, logs | one lever at a time | `scripts/ab.sh "<key>" "<key>\|<lms load flags>" 3` |
 | `find-builds.sh` | vendor + lmstudio-community repos with file sizes | before any download of a new model | `scripts/find-builds.sh Qwen4 [Qwen]` |
 | `make-long-context.sh` | builds a ~30K-token prompt from local docs with a planted fact | long-context speed and recall | `scripts/make-long-context.sh /tmp/long.md 120000 <docs...>` |
-| `real-task.sh` | one real bug fix in a fresh copy of `prompts/realtask-invoice/`, on stock Claude or the local model via CCR; reports passed, tests untouched, turns, wall s | the real-task step in section 6 | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` |
+| `real-task.sh` | one real bug fix in a fresh copy of `prompts/realtask-invoice/`, on stock Claude, the local model via CCR, or Claude Code straight at a server's `/v1/messages`; reports passed, tests untouched, turns, wall s (a failed run is recorded, not dropped) | the real-task step in section 6; checking a server works with Claude Code | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` / `BENCH_EFFORT=low scripts/real-task.sh direct <model> http://192.168.1.131:8089` |
+| `compare-setup.sh` | one setup (server + model) measured the same way: writing speed, a ~40K-token prompt read fresh and again with a new question, four requests at once | comparing servers (LM Studio vs llama-server vs ...) or engines | `scripts/compare-setup.sh <base-url> <model> <label> <long-prompt.md>` |
 | `list-relations.sh` | prints each extraction answer's edges by name, flags code fences and names-not-ids | scoring extraction runs against `prompts/keys.md` | `scripts/list-relations.sh records/out/*-kg-extract-3-r*.json` |
 | `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
 
@@ -198,7 +209,17 @@ model out come first.
   without the MTP head silently loads without it (no draft lines in the server log,
   identical tok/s). Check the model card for MTP weights before testing. And even **with** the head
   (Qwen3.6-35B-A3B GGUF: `draft acceptance = 0.86–0.94` in the server log) llama.cpp Metal gave
-  **no decode gain** (105 vs 106 tok/s; `--parallel 1` no help). Leave MTP off on GGUF loads.
+  **no decode gain** (105 vs 106 tok/s; `--parallel 1` no help) — in Sept 2026. By Dec 2026 it
+  pays: LM Studio loads Qwen3.6 with the MTP draft on (159 tok/s), llama-server b13056 gives 97
+  without and 172 with `--spec-type draft-mtp`. Re-test it, don't assume.
+- **Claude Code straight to a local server** (`ANTHROPIC_BASE_URL`, no router; both LM Studio
+  0.4 and llama-server speak Claude's `/v1/messages`): Claude Code always sends
+  `output_config.effort` ("medium" by default, no "off" level). LM Studio turns that into thinking
+  **on** (12 turns / 46 s on the bug fix against 7 / ~30 s through the router), so `claude-studio`
+  keeps the router. llama-server started with `--reasoning off` overrides it and runs Qwen3.6
+  with thinking off, no router needed. Qwen4's chat template on llama-server refuses the request
+  outright: "medium" gets a 400 (levels: low, high, xhigh) and `--effort low` clashes with
+  `--reasoning off`; Qwen4 needs the router there.
 - Non-catalog HF GGUFs: `lms get user/repo@quant` fails ("artifact does not exist"); `curl -L -C -`
   the file, then `lms import <file> --user-repo user/repo -y` (a hand-placed file under
   `~/.lmstudio/models/` is not indexed). First import prompts "Do you wish to continue?" which
