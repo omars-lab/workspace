@@ -13,27 +13,50 @@ from?"; if not, put it in that repo. (Omar, 2026-11-28: "rules in it should be u
 applicable regardless of repo/use case", after the "build the tool" rule below still carried the
 Instagram repo's "only ids" rule inside it.)
 
-## Speak plainly
+## Keep it simple: follow standard practice unless there's a strong reason not to
 
-Everything a person reads is written in plain everyday words. That covers chat replies, AskUserQuestion
-questions and their options, PR titles and bodies, commit messages and backlog lines. Write it so
-someone who missed the last three sessions could act on it.
+Use the ordinary way first: the standard workflow, the common tool, the pattern most teams use.
+Build something of our own only when there is a strong, stated reason the ordinary way fails
+here, and write that reason down where the work is tracked. "It might go wrong" is not a strong
+reason; a problem that actually happened, and that the ordinary way can't handle, is.
 
-- **No house shorthand.** Say what the thing is, not its internal name:
-  - "the page the store owner opens from the link", not "the share overlay";
-  - "the starforgesystems review from Oct 11", not "run 143";
-  - "mark that finding as not an issue", not "triage seq 19".
+- **Name the standard practice first.** Before adding a guard, a lock, a custom script or an
+  extra step, say what the normal approach is and why it isn't enough. If you can't say, use it.
+- **Weigh the cost of the extra machinery.** Count the PRs, reviews, sign-offs and upkeep it
+  brings, and compare that with the harm it prevents.
+- **Small, ordinary steps beat clever ones.** A conflict fixed by hand, a PR reviewed and
+  merged, a feature in one PR: these are the normal tools, and they are usually enough.
 
-  A ledger id (`#471`) or a file path can sit alongside the explanation, but never replaces it.
-- **One idea per sentence, the point first.** Lead with what happened or what you need, then
-  give the detail.
-- **Options read like choices, not specs.** Each AskUserQuestion option says in plain words what
-  happens if you pick it. The pros/cons/implications rule below still applies, in plain words.
-- **When one of our terms can't be avoided,** explain it in a few words the first time.
+(Omar, 2026-12-01: "why do we need a locking mechanism ... why are we over engineering"; "why
+cant we rely on git conflict detection and fixing conflicts by hand"; "only diverge from industry
+best practices if we have strong reasons to". This came after a "merge window" lock was spread to
+about 21 repos as hook PRs, each needing a review and his sign-off. Its job was to stop sessions
+pushing to main on a rename day, which ordinary PRs and fixing conflicts by hand already cover.)
 
-(Omar, 2026-10-12: "lots of jargon". This came after Omar had to ask what a question about sharing a
-store report meant, because it was written in internal shorthand. A 2026-09-21 rule said
-the same thing, but it sat inside a wiki-only section.)
+**A check catches honest mistakes, not someone set on getting past it.** A script that reads
+code or config before a commit (a secret scan, a guard on what a script may run) is there to
+catch the slip a careful person makes. It is not a sandbox against a person who disguises what
+they write on purpose; that person could run the command by hand anyway. Write down what the
+check is for when it is built. Then:
+
+- **Fix a miss an honest person could make.** A real secret in an ordinary shape that slips
+  through is a bug.
+- **Don't chase disguises.** A finding that needs a deliberately hidden line, a swapped program
+  or a value shaped to dodge the pattern is outside the check's job. Name it once as accepted,
+  and put the stronger layer where it belongs: the run-time check, the tool's own setting, or
+  review.
+- **Two rounds of new disguises on the same check is the signal.** When review keeps finding a
+  fresh way round the same check, stop fixing and ask once whether the rest is outside its job.
+  Don't spend a third round.
+- **Prefer the standard tool to a hand-made parser.** A maintained scanner (gitleaks, the
+  vendor's own setting) over regexes of our own that every review can find a gap in.
+
+(Omar, 2026-12-07, after coffee-house#14's gist guard reached review round 16, each round finding
+a new disguise: he chose "stop chasing tricks", then asked "do we need a new tenant as well in
+this regards". The env-check scripts in four other repos were in round 6 and 7 with the same
+kind of finding.)
+
+- **Speak plainly.** In everything a person reads (replies, options, commit messages, PR titles and bodies, backlog lines), write so someone who missed the last three sessions could act: one idea per sentence, point first, no internal names ("the store owner's share page", not "the OV page"), and explain any unavoidable term once. Each option says what happens if picked, with pros and cons in plain words. Details: ~/.claude/tenets/speak-plainly.md
 
 ## When to stop and ask
 
@@ -89,13 +112,29 @@ named early, in one line, **without stopping**. The person can answer it while t
 and asking only at the end would waste the waiting time. (Omar, 2026-11-16: "consolidating all
 blockers till the end, finding workarounds until we are blocked on all fronts/angles".)
 
+**Check before saying "blocked" or "I need this from you".** Before anything goes on a list of
+asks, run the cheap check that could show it is already there: is the tool signed in, is the
+certificate or key on the machine, does the account already hold the thing, did the person
+already answer it earlier in the conversation. Write what was checked and what was found next
+to each ask. An item the check settles comes off the list; an item that rests on a likely but
+unproven fact becomes the first step of the work ("confirm X, then do Y"), not a question. A
+list of asks that still reads as blockers after the person has given the answers is the
+anti-pattern. (Omar, 2026-11-28: "do we need a tenant of checking before claiming we are
+blocked/need input"; "this still feels like blockers … i gave solutions to unblock". This came
+after a plan listed an Apple membership and a Cloudflare token as needs; Xcode was already
+signed in to the paid team and wrangler already had a named login.)
+
+- **Ask for the permission that keeps blocking you.** When a permission check refuses a step that will come up again, don't route around it or hand over a command every time. Ask once, giving the exact `/permissions` rules to add as patterns (`Bash(git push:*)`, not one exact command), what each one lets through, and whether it goes in User or Project settings. A deliberate lock stays a lock. Details: ~/.claude/tenets/ask-for-the-permission-that-keeps-blocking.md
+
 ## Input you can't use yet: build the tool, don't push back
 
 When Omar hands over something you can't fully use as it is (a link, a file, a screenshot, a
 format you have no reader for), the answer is never "I can't open that" or "that needs your OK".
 Work out what extra tooling would get you the context he expects you to read from it, build or
-find it, use it on his input, and write it down where that repo keeps its tools (a skill, a
-script, its docs) so the next time is quick.
+find it, and use it on his input. For a file format you have no reader for, either find a
+standard tool that reads it and ask before installing it, or build a reusable skill that reads it
+(its SKILL.md, with the scripts in that skill's `scripts/` folder), so the next time is quick;
+never decode it with a throwaway command that leaves nothing behind.
 
 - **Investigate before you refuse.** Check how far a rule really reaches before you cite it. A rule
   about what a repo may *keep* is not a rule against *reading* what he sent.
@@ -108,23 +147,7 @@ figure out what extra tooling can be created to get the necessary context that I
 able to interpret". This came after I declined to open the Google Maps links he left on the
 decisions page. A short link's redirect turned out to hold the place's id.)
 
-## Spend is not the gate; ROI is
-
-**Low-spend / high-ROI work is auto-approved. Do it — do not ask, and do not offer it as a
-decision.** A handful of documents on a $0 local model or a few cents of API is not a choice to
-surface; presenting an auto-approved spend as an option, or ranking a no-spend make-work task
-above it to dodge a bill, is itself the anti-pattern. Nobody has to say "go" for cheap, valuable
-work — just ship it and show the result. Only a genuinely *large* run earns a priced heads-up
-before it runs (state the magnitude, then proceed), and only a specific *method/feasibility*
-constraint the user set (e.g. "no full-corpus sweep") is actually off the table.
-
-**Spend must never drive priority.** Rank work by what moves the top goal, highest ROI first;
-whether a task costs money is not a factor that moves it up or down. Do not prefer a task because
-it is free, and do not defer one because it is paid — pick by ROI, then spend whatever that task
-needs. (Omar, 2026-09-13 "spend is authorized" as a standing default; 2026-09-22 "why are we
-spend resistent? who told you to avoid spend? all low spend high roi are auto approved on my end"
-— after I framed a cheap new-prospect extraction as needing a spend GO and ranked make-work
-above it.)
+- **Spend is not the gate; ROI is.** Low-spend, high-ROI work (a few documents, a few cents of API) is pre-approved: do it and show the result, don't ask or offer it. Rank by ROI alone, never cost, spending what the task needs; a huge run needs its size stated first, and only a user-set method limit, like "no full-corpus sweep", is off the table. Details: ~/.claude/tenets/spend-is-not-the-gate-roi-is.md
 
 ## Don't waste runs
 
@@ -153,33 +176,7 @@ useless cpu cycles"; "how can we also measure the waste?". This came after one d
 reviews: 89 rounds across 17 PRs, $273, about 12 hours of test runs, and not one round clean
 enough to merge. 57 of those rounds made their own fix, so their test run was redone anyway.)
 
-## Backlog order: ship by feature ROI
-
-When continuing through a backlog with no order the user imposed, take items in **feature ROI
-order** — value delivered per unit of effort and risk, highest first. A quick win that completes a
-partially-built feature outranks a large, risky, net-new surface even when the latter's total value
-is higher; small reversible polish outranks a one-way-door rewrite. Don't ask which to take next
-(that's "shall I continue" in disguise) — state the ROI ranking in one line, do the top item, ship
-it, and move to the next. Check in only when a genuine priority fork appears: a one-way door, a
-scope change, or spend. (Omar, 2026-09-20: "continue in feature ROI priority order" — make it the
-default, not a question.)
-
-**ROI over cheap work.** Quick items feel like progress because they close fast, but a count of
-closed items is not the goal. Before picking, look at the whole picture: what is still open, by
-kind, and what the goal actually needs. Then take the work that moves the goal most per unit of
-effort, even when it is slower than the item at the top of the list. Cheap fixes fill the gaps
-around that work; they are never the whole session while the goal-moving work waits. When the same
-kind of item keeps coming back, fix the kind once (in the generator, the source, the template) or
-close it with a stated reason, rather than clearing it one at a time forever. (Omar, 2026-09-26:
-"roi over cheap work should be a tenet" — after wiki-health ticks closed ~22 cheap link and label
-findings each while 431 data gaps, 60% of the open total and the facts decks need, sat untouched.)
-
-## Memory
-
-Save confirmations, not only corrections. "Yes, keep doing that" is feedback worth a memory
-file as much as "no, do it this way"; without the confirmations the memory is a list of
-mistakes and the approaches that were right have to be rediscovered. Type `feedback`, with the
-why.
+- **Backlog order: ship by feature ROI.** When you take on a list of work with no order given (including "any order is fine"), first write one line ranking it by value for effort, e.g. "Order: C (unblocks the launch), A, then B (polish)", then start the top item without asking; goal-moving work beats cheap closes. Details: ~/.claude/tenets/backlog-order-ship-by-feature-roi.md
 
 ## Delegation
 
@@ -206,36 +203,27 @@ snippet, is flagged rather than dropped or trusted. (Omar, 2026-09-26: "this pat
 plus one review consolidation agent should be a pattern we document" — first used for the
 coaster print-quality research: pinholes, a wide peg border, pegs too tight.)
 
-## Skills
+- **Skills.** When a skill won't auto-trigger, read its frontmatter description first and fix it only if it's empty or vague, before touching the body. Keep each skill's scripts in .claude/skills/<skill>/scripts/ (not top-level scripts/), and update its SKILL.md "Scripts — when to use each" table (script, what it does, when to use, exact command) in the same change. Only helpers shared by several skills stay in scripts/ or scripts/lib/, found by walking up to the repo root; hooks and Make targets call the skill path. Keep any rubric in a file beside SKILL.md, read at run time. Details: ~/.claude/tenets/skills.md
 
-A skill that does not fire when it should: read its frontmatter `description` first. That
-line is the dispatch prompt; an empty or vague one means the skill never auto-triggers. Fix the
-description before touching the body. A skill that needs a rubric keeps it in a file next to
-`SKILL.md` and reads it at run time, so the rubric can sharpen without the skill changing.
+## Changing instructions: test it, apply what's proven, ask about the rest
 
-**A skill's scripts live in its own folder.** Put each script in `.claude/skills/<skill>/scripts/`,
-not a shared top-level `scripts/`, and give SKILL.md a "Scripts — when to use each" table (script,
-what it does, when to reach for it, the exact command), updated in the same change as the script.
-Only helpers several skills share stay in `scripts/` / `scripts/lib/`; skill scripts import them by
-walking up to the repo root. Hooks and Make targets call the script at its skill path. (Omar,
-2026-10-03: "remember this script approach as a standard way of dealing with scripts and
-incorporating them into skills" — after the nature-guide scripts moved into their skill folder.)
+A change to a CLAUDE.md, a skill or an agent's prompt is tested before it lands: the version with
+no file, the current one and the new one, on the same tests, tools and runs, every version
+running every test (`trim-manager:ab-test-instructions` is the method). What the tests prove
+(the new version keeps every test, or a rule Claude follows untold) is applied without asking;
+everything not proven (a lost test, an unclear effect, a rule that fails either way, an untested
+rule) is asked, grouped, each option with its cost and what it leads to. (Omar, 2026-12-07:
+"standing okay to take all proven cuts", then "for rest ask"; "this should be part of our skills
+/ CLAUDE.md as well".)
 
-## UI bugs
+**Net-new functionality needs no A/B test.** A new section, step, script or skill that adds
+something the instructions did not do before lands without one; it is checked by running it
+for real. The A/B test is for changes to behaviour that already exists:
+rewording, cutting or reordering a rule, or changing a step's trigger or default. (Omar,
+2026-12-07: "net new functionality shouldn't need an ab test", after I asked whether a new
+"upgrade to a new model" section in a skill needed one.)
 
-Look at the actual render before reasoning from source. A screenshot or a browser tab settles
-in seconds what reading CSS and component code only guesses at.
-
-**Which browser tool: Chrome DevTools first.** For looking at a page, checking it at 1280 and
-390 px, reading its console or network calls, or clicking through it, use the `chrome-devtools`
-tools. They run their own Chrome, so your tabs and logins are left alone. Use Claude in Chrome
-only when the step needs a page that only your own logged-in Chrome can reach, such as a dashboard
-behind your login. If `chrome-devtools` fails to connect, say so and fix it (see its log under
-`~/Library/Caches/claude-cli-nodejs/<project>/mcp-logs-chrome-devtools/`); don't quietly switch
-to the other tool. It is installed once under Node 22 and started directly, not through `npx …@latest`,
-because several sessions starting at once broke npx's shared download.
-(Omar, 2026-11-09: "i would rather we default to chrome dev tools", after it had failed to connect
-since Nov 4 with "chrome-devtools-mcp: command not found".)
+- **UI bugs.** For a UI bug, look at the real render first, using chrome-devtools (its own Chrome, so your tabs stay untouched) at 1280 and 390 px. Use Claude in Chrome only for pages behind your own login; if chrome-devtools won't connect, fix it using its mcp-logs in ~/Library/Caches/claude-cli-nodejs, don't switch quietly, and launch it directly, not via npx @latest. Details: ~/.claude/tenets/ui-bugs.md
 
 ## Manual computer use: drive the GUI when the harness can't
 
@@ -287,34 +275,13 @@ denied, a fresh branch off main is fine, but the conflict itself is still worked
 The `guardrail-manager` plugin's `block-git-ours-theirs` hook denies the flags; the rest is on
 you. (bikar #205→#206, 2026-09-17: both PRs added to the same doc section — both kept.)
 
-## Checkpoint before trying new things
+- **Checkpoint before trying new things.** Only before a change that could lose work, such as a rewrite or swapping a working approach for a new one, commit the current good state so you can return to it; if it isn't a git repo, git init and commit first. For that checkpoint, keep build output, virtualenvs and extracted content gitignored so they're never committed. Details: ~/.claude/tenets/checkpoint-before-trying-new-things.md
 
-Before a change that could lose work — a rewrite, a risky refactor, swapping out a working approach
-for a new one — commit the current good state first, so there is a clean point to return to. If the
-repo is not yet a git repo, `git init` and make that first checkpoint before experimenting. Keep
-generated or sensitive artifacts (extracted content, build output, virtualenvs) gitignored so a
-checkpoint never commits them. A checkpoint is cheap; re-deriving lost work is not.
+- **Document the pivots.** When an issue forces a change of approach, like an unreliable signal or a broken assumption, write it up in docs/issues/<slug>.md in the repo, not just in memory: what was tried, the evidence, why it changed, what replaced it. Memory is for recall; this file ships with the code so nobody re-explores dead ends. Details: ~/.claude/tenets/document-the-pivots.md
 
-## Document the pivots
+- **Node.** When a repo has a .nvmrc, check it before running any script, because bare node here is v18 and fails on modern syntax with unrelated-looking errors. Then either run `nvm use` or put v20 first on PATH with `export PATH="$HOME/.nvm/versions/node/v20.20.2/bin:$PATH"`; the two are equal choices, and either one is enough. Details: ~/.claude/tenets/node.md
 
-When an issue forces a change of approach — a signal turns out unreliable, an assumption breaks, a
-design has to be reworked — write it up in `docs/issues/<slug>.md` in the repo (not only in memory):
-what was tried, what the evidence showed, why the approach changed, and what replaced it. One file
-per issue. This is the durable trail a future session (or a reviewer) reads to understand why the
-code looks the way it does, so a dead end is never re-explored. Memory notes are for cross-session
-recall; `docs/issues/` is the in-repo record that ships with the code.
-
-## Node
-
-Repos with a `.nvmrc` mean it. Check it before running scripts; bare `node` here is v18 and
-fails on modern syntax with unrelated-looking errors. `nvm use`, or
-`export PATH="$HOME/.nvm/versions/node/v20.20.2/bin:$PATH"`.
-
-## Local equivalents of automated checks
-
-When a repo has CI or hooks, each check has a `make` target that runs the same command, and CI
-calls the target rather than duplicating the command. If a check passes locally and fails
-remotely, fix the drift, not the symptom.
+- **Local equivalents of automated checks.** When a repo has CI or git hooks, give each check a make target running the same command, and have CI and hooks call that target instead of repeating the command. If a check passes locally but fails in CI, fix the difference between them, not just the failure. Details: ~/.claude/tenets/local-equivalents-of-automated-checks.md
 
 ## Fix what's broken even if it's not ours
 
@@ -327,95 +294,41 @@ A pre-existing environmental failure is still a failure someone has to own — o
 bypass is high: the user explicitly says to, or the fix is genuinely another team's to make and you
 say so out loud rather than silently stepping past the gate.
 
-## Run one simple command, not a compound one
+**Fix it now; don't report it for later.** When you find something broken along the way (a
+crashing service, a setting left half-done, a leftover from a change you made), fix it in the same
+stretch of work. Don't list it in your report as something you noticed. Reporting is for what you
+fixed, and for what only the person can decide; "already broken before I got here" and "I left it
+alone" are not outcomes. The only things to leave are locks and one-way doors (see "When to stop
+and ask"), and you ask about those in the same turn instead of parking them. (Omar, 2026-11-30: "do
+we need a tenant on not procastinating ... if there is somethign that needs fixing ... fix it". This
+came after a report listed a crash-looping container, two retired containers left running and a
+model comparison offered rather than run.)
 
-Every invocation should be a single, allow-listable command, because one that is not on the
-allow list stops the session for a prompt — and three habits make a command un-listable, all
-avoidable:
+- **Run one simple command, not a compound one.** Make each shell call one plain command, run by its path from the current directory (already the repo root), so no "cd /x && …", no needless "| tail". If you want an inline or heredoc script to inspect or render, add a flag to the project's tool instead. A true one-off is fine; say so and expect a prompt. Details: ~/.claude/tenets/run-one-simple-command-not-a-compound-one.md
 
-- **`cd` then run.** The shell's working directory is already the repo root; `cd /path && …`
-  is redundant *and* the `&&` makes the whole line a fresh string that never matches the list
-  (and `cd` in a compound can prompt on its own). Run the tool by its path from where you are.
-- **Gratuitous pipes and redirects.** `… 2>&1 | tail -20` makes every call unique. Let the tool
-  print and read its output; pipe only to filter a genuine firehose, knowing it forfeits the
-  match.
-- **Heredoc throwaway scripts.** `cat > /tmp/x.py <<'PY' … PY && python /tmp/x.py` is a second
-  copy of something a real tool should do — a new command every time and a rule kept in two
-  places. When you reach for an inline script to inspect, render or measure, that is the signal
-  to push the variation into the tool as a **parameter** — a path, a scope, a flag — so the call
-  site stays one stable command: `tools/render.py --scope <name> --out <dir>` beats a
-  heredoc that opens the data and calls `write()` itself.
+- **Checks about the repo ask at session start; reminders about the session stay at Stop.** Checks on repo or machine state (stale index, expiring token) run in a SessionStart hook that tells you to ask the person up front: fix this session or not, with each option's cost and what stays stale. Session-activity reminders stay at Stop. A hook that can't run must say so; test each new hook via every path reaching it. Details: ~/.claude/tenets/checks-about-the-repo-ask-at-session-start-reminders-about-t.md
 
-The difference goes into the tool as data, and
-the call site is small, obvious and reusable. A true one-off is fine — say so and expect the
-prompt; just don't let one-offs be the default shape of the work.
+- **Fail loud, with logs, over failing softly.** On anything unexpected, stop with an error that names the fix and an ev= log line; no silent fallback. Details: ~/.claude/tenets/fail-loud-with-logs-over-failing-softly.md
 
-## Checks about the repo ask at session start; reminders about the session stay at Stop
+## Store decisions, work out the rest
 
-A check whose answer is about the **state of the repo or the machine** (an index behind the files
-on disk, a token expiring, a missing conf) runs in a SessionStart hook. When it finds something,
-the hook prints an instruction to ask the person up front with AskUserQuestion: fix it this
-session, or not this session, each option with what it costs and what stays stale. The decision
-is made before any work leans on the stale thing, and the person hears about it once. A reminder
-whose trigger is **what this session did** (touched a ledger, pushed without a retro note, ended a
-stretch of work) stays a Stop hook, because only the transcript can say it. A hook that prints
-nothing when all is well must print something different when it could not run: a silent hook is
-indistinguishable from a passing one, and the hub's index check was silent for weeks because a
-symlinked path broke its script. Run every new hook once through each path it is reached by.
-(Omar, 2026-11-03: "can we shift this hook to a session start hook ... nudges us to use ask
-question tool at start of session if we detect things are stale"; "this should be the general
-pattern".)
+Save only what a person decided or what actually happened. Anything that follows from those (a
+date that comes from an order and a pace, a total, a rank, "the next one") is worked out when it is
+read, not saved next to them. The test: **if changing one thing rewrites many saved rows, those
+rows hold a worked-out value.** Save the one input instead, and let the rest follow from a rule.
 
-## Fail loud, with logs, over failing softly
+- **One decision, one changed line.** Moving one item in a list changes that item's place, not
+  every item after it. A diff that touches 20 rows for one choice is the sign this went wrong.
+- **A worked-out value that must be saved** (a snapshot, a cache, a picture) is marked as
+  generated, written only by its generator, and never edited or committed as if it were a decision.
+- **Pin only what is promised.** A date someone committed to (scheduled, sent, announced) is saved;
+  a date that is only a suggestion is worked out each time, so it slides when the plan does.
 
-When code meets something it wasn't built for (an unknown version, a value of the wrong shape, a
-file that isn't there, a call that errors), it stops with a clear error and a log line that says
-what it met and what to do. It does not quietly fall back, skip the check, or carry on with less.
-A soft failure hides the problem until it has cost something; a loud one gets fixed the same day.
+(Omar, 2026-11-28: "how can we have these dates be more formula driven so one date doesnt have a
+trickle down effect of PRs to update dates"; "feels like an anti pattern". This came after one
+drag in the social hub's gallery saved new planned dates on 23 posts, and those 23 unsaved edits
+kept the hub from taking new code until they went out in a PR of their own.)
 
-- **No silent fallback.** If a fallback is worth keeping, it prints a warning each time it runs
-  and is counted where someone looks, and the default is still to refuse.
-- **The error names the fix.** Say what was expected, what was found, and the command or change
-  that clears it.
-- **Log it in the `ev=` shape** (below), so the failure can be grepped and counted.
-- **A check that couldn't run says so.** It never reads as a pass (see the hooks rule above).
+- **Observability for long-running scripts.** Long scripts log lines with UTC time, pid, ev=x key=value (free text in msg="..."), one before and after each blocking call, and a timeout logging ev=*_timeout on hangs. Watch by grepping the log (not mtimes), saying which: run_in_background if it ends itself, Monitor until-loop plus give-up line for mid-run points, ScheduleWakeup for remote; restart watches quietly and keep working. Details: ~/.claude/tenets/observability-for-long-running-scripts.md
 
-(Omar, 2026-11-20: "we should have a tenant on failing loud with logs so we can fix > failing
-softly". This came while deciding PR #720: when another jsonschema version is installed, the trip
-checker now refuses rather than quietly checking fewer rules.)
-
-## Observability for long-running scripts
-
-A script left running and monitored must emit structured, greppable logs, not silence. Every long
-loop (a live capture, a batch, a sweep) logs to a file with, on each line: a UTC timestamp, the
-`pid`, and a machine-parseable `ev=<event> key=value` shape (space-free keys/values; free text in a
-quoted `msg="..."`). Emit a heartbeat around any call that can block — one line *before* the risky
-call and one *after* — so a stall is bracketed and `grep "ev=turn" log | tail -1` shows exactly
-where it froze. Monitor by grepping that log, never by guessing from file mtimes or `ps`. Any
-subprocess that can hang (screencapture, osascript, a network call) gets a timeout that logs
-`ev=*_timeout` and recovers, so one blocked call cannot freeze the run for minutes.
-
-**Watching the run, from the session.** When you start something that runs for minutes (a deploy,
-a publish, a batch of browser visits, a Scout review), pick one way to hear back, and don't poll:
-
-- **It ends on its own:** start it with Bash `run_in_background`. The session is told when it exits,
-  so don't sleep, re-read its output or tail the log while waiting.
-- **You need to hear about a point partway through** (a row reaching a state, the first error, a
-  stall): use the Monitor tool with an until-loop that greps the run's `ev=` log for the line that
-  matters, for example `until grep -q "ev=row_state .*status=review_finished" out/x.log; do sleep 30; done`.
-  Always add a give-up line too (`ev=error`, `ev=*_timeout`, or no new line for N minutes), so a
-  dead run doesn't keep you waiting.
-- **Something outside the Mac that nothing reports back** (CI, a remote queue): ScheduleWakeup,
-  spaced to how fast it really changes.
-
-Say in one line which one you started and what will end it. (Omar, 2026-11-02: "do we need a skill
-to properly create the monitor?" — the log shape was written down, how to watch it was not.)
-
-## Name background tasks after what they do
-
-macOS shows a background task by the file name of the first program its launchd file starts, so
-an agent that starts `uv`, `bash` or `node` shows up in Login Items as just "uv". Start a small
-executable launcher instead, named `<project>-<what it does>` and kept in the owning skill's
-`scripts/` folder, that `exec`s the real command. How, and an audit of every agent on the Mac:
-`cron-manager:manage-background-items`. (Omar, 2026-11-14: "i want better names for background
-daemons", after macOS said "uv" can run in the background.)
+- **Name background tasks after what they do.** When you create a launchd background task whose first program is generic, like `uv`, `bash` or `node` (Login Items would show just "uv"), point it at a small executable launcher that `exec`s the real command, named `<project>-<what-it-does>` in the owning skill's `scripts/` folder. How, and auditing existing agents: `cron-manager:manage-background-items`. Details: ~/.claude/tenets/name-background-tasks-after-what-they-do.md
