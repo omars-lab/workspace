@@ -1,0 +1,11 @@
+{
+  "_what": "Qwen4 35B-A3B, 6-bit MLX, on oMLX from its prebuilt package: the best local setup on facts (31.3 of 34) and long prompts (19.6 s). Launched by claude-local-qwen-4, which swaps the Studio over to it: Qwen 3.6 is unloaded and its keep-loaded job paused, because both together need about 73 GB.",
+  "record": ".claude/skills/lmstudio-tuning/records/2026-12-08-qwen4-mlx-bits-and-agent-tasks.md",
+  "host": "mac-studio",
+  "server": "omlx",
+  "port": 1235,
+  "model": "qwen4-35b-a3b-6bit",
+  "load": {"context": 131072},
+  "omlx": {"bin": "~/opt/omlx/v0.8.5-wheel/.venv/bin/omlx", "model_dir": "~/opt/models/omlx-qwen4", "memory_guard_gb": 60, "log": "~/Library/Logs/AutomationHub/omlx.log"},
+  "router": {"provider": "omlx", "extra_body": {"reasoning_effort": "none"}}
+}

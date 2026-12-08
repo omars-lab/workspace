@@ -1,13 +1,7 @@
 {
-  "_what": "The local-model setup claude-local launches and checks. Changed only when an lmstudio-tuning decision lands (that skill's section 5); each change names its record and blog post.",
+  "_what": "The decided everyday setup: which file in setups/ plain claude-local launches. Changed only when an lmstudio-tuning decision lands (that skill's section 5a); each change names its record and blog post.",
+  "setup": "qwen-3-6",
   "decided": "2026-12-08",
   "record": ".claude/skills/lmstudio-tuning/records/2026-12-07-serving-setups.md",
-  "blog_post": "/generative-ai/my-genai-workflow/setting-up-a-local-model-rig",
-  "host": "mac-studio",
-  "server": "lmstudio",
-  "port": 1234,
-  "model": "qwen3.6-35b-a3b-mtp",
-  "load": {"context": 131072, "parallel": 4, "mtp": true, "ttl": "none, kept loaded by the warm job"},
-  "router": {"provider": "lmstudio", "extra_body": {"reasoning_effort": "none"}},
-  "api_key_env": null
+  "blog_post": "/craft/generative-ai/my-genai-workflow/setting-up-a-local-model-rig"
 }

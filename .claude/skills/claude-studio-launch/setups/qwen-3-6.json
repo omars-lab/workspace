@@ -1,0 +1,10 @@
+{
+  "_what": "Qwen 3.6 on LM Studio: the everyday setup since 2026-09. Launched by claude-local-qwen-3-6, and by claude-local while current-setup.json names it.",
+  "record": ".claude/skills/lmstudio-tuning/records/2026-12-07-serving-setups.md",
+  "host": "mac-studio",
+  "server": "lmstudio",
+  "port": 1234,
+  "model": "qwen3.6-35b-a3b-mtp",
+  "load": {"context": 131072, "parallel": 4, "mtp": true, "ttl": "none, kept loaded by the warm job"},
+  "router": {"provider": "lmstudio", "extra_body": {"reasoning_effort": "none"}}
+}

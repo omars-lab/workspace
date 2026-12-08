@@ -1,6 +1,6 @@
 ---
 name: claude-studio-launch
-description: Launch Claude Code on the local model with `claude-local` (checks the router and the Studio against current-setup.json, the decided setup, then launches) or `claude-studio`. Launch a Claude Code session wired to the local LM Studio model on mac-studio via CCR (Claude Code Router), ISOLATED into ~/.claude-studio/ so your global ~/.claude/ config is never touched. Use when you want an agentic coding session powered by your local M3 Ultra (qwen3.5-35b-a3b or qwen/qwen3-coder-30b) instead of Claude Pro. Contains the validated isolation fix and launch commands — tested end-to-end.
+description: Launch Claude Code on a local model on the Studio with `claude-local` (the decided setup), `claude-local-qwen-3-6` or `claude-local-qwen-4`, which check the router, swap the Studio to that model if needed, and launch; or the older `claude-studio`. Launch a Claude Code session wired to the local LM Studio model on mac-studio via CCR (Claude Code Router), ISOLATED into ~/.claude-studio/ so your global ~/.claude/ config is never touched. Use when you want an agentic coding session powered by your local M3 Ultra (qwen3.5-35b-a3b or qwen/qwen3-coder-30b) instead of Claude Pro. Contains the validated isolation fix and launch commands — tested end-to-end.
 ---
 
 # Launch an isolated Claude Code session via CCR → LM Studio on mac-studio
@@ -18,27 +18,62 @@ mutating your global `~/.claude/` config.**
 > model loaded, and CCR v3+ is installed under Node ≥22 on the laptop. Model *selection*
 > lives in `knowledge-manager:model-select`; this owns the *launch path*.
 
-## `claude-local`: launch on the decided setup (use this)
+## `claude-local`: launch on a local setup (use this)
 
 ```bash
-claude-local                 # check the setup, then start Claude Code on the local model
-claude-local -p "…"          # any claude flags pass through
-claude-local --check         # check only, no launch
+claude-local                 # the decided setup (current-setup.json names it)
+claude-local-qwen-3-6        # Qwen 3.6 on LM Studio
+claude-local-qwen-4          # Qwen4 6-bit on oMLX
+claude-local-qwen-4 -p "…"   # any claude flags pass through
+claude-local-qwen-4 --check  # check only, no launch, no swap
 ```
 
-`claude-local` runs the setup written in `current-setup.json` (next to this file): the server,
-model, port and load flags, and the router extras (`reasoning_effort: none`). Before launching it
-checks that the router's provider and default model match the file, that the Studio has that model
-loaded on that server, and that the router's gateway is up. On any mismatch it stops and prints
-the fix, so a session never runs on a stale or half-switched setup. It changes nothing itself.
+Each setup is a file in `setups/` (next to this file): the server, model, port, load flags and
+the router provider. `current-setup.json` only names which one plain `claude-local` runs, with the
+decision's date, record and blog post. A new setup is a new file plus a shell function in the
+workspace's `functions-tools/claude-local.sh`.
 
-The file changes only when an `lmstudio-tuning` decision lands (that skill's section 5a), in the
-same PR as the decision's record. `claude-studio` below is the older launcher: it uses whatever
-model is resident, which is fine for trying a model by hand.
+Before launching, `claude-local` checks that the router has the setup's provider (its model, its
+port, `reasoning_effort: none`) and that the router's gateway is up. It then:
+
+- **Swaps the Studio when the setup's model isn't up** (Omar's choice, 2026-12-08). Only one chat
+  model runs at a time: Qwen 3.6 and the 6-bit Qwen4 together need about 73 GB, past the 72 GB
+  line. A swap takes under a minute, and a session open on the other model breaks. Details in
+  "Swapping models" below.
+- **Sends every model tier to the setup's model.** It sets `--model provider,model` and the
+  `ANTHROPIC_DEFAULT_*_MODEL` / `ANTHROPIC_SMALL_FAST_MODEL` variables, so Claude Code's
+  background and subagent requests don't wake the other model.
+- **Tells Claude Code the real context size.** Claude Code doesn't know a local model and assumes
+  1M tokens. It passes `--settings {"autoCompactWindow": <load.context>}`, so `/context` shows
+  131.1k and Claude Code compacts below the server's limit. The "isn't recognized" warning may
+  still show.
+
+On any mismatch it stops and prints the fix, and it never edits the router. `claude-studio`
+below is the older launcher: it uses whatever model is resident.
 
 | Script | What it does | When to use | Command |
 |---|---|---|---|
-| `scripts/claude-local.sh` | Checks router and Studio against `current-setup.json`, then launches Claude Code through the router | Every local session; `--check` after changing the setup | `claude-local [--check] [claude args]` (shell function in `functions-tools/claude-local.sh`) |
+| `scripts/claude-local.sh` | Checks the router for a setup's provider, swaps the Studio to the setup's model if needed, then launches Claude Code through the router | Every local session; `--check` after changing a setup | `claude-local [--setup NAME] [--check] [claude args]`; shell functions `claude-local`, `claude-local-qwen-3-6`, `claude-local-qwen-4` |
+
+### Swapping models
+
+What `claude-local.sh` does on the Studio (`mac-studio`), and what to run by hand when it stops:
+
+- **To an `omlx` setup:** pause the keep-loaded job (`launchctl bootout
+  gui/$(id -u)/com.automationhub.lmstudio-warm`), unload LM Studio's chat models (`lms unload
+  <id>`; the embedding model stays for notes search), then start oMLX in the background:
+  `<omlx.bin> serve --model-dir <omlx.model_dir> --host 0.0.0.0 --port <port> --api-key <the
+  router provider's key> --memory-guard-gb <omlx.memory_guard_gb> --headless >> <omlx.log>`.
+  The model folder holds a symlink named after the router's model id (`qwen4-35b-a3b-6bit` →
+  `~/opt/models/mlx/Qwen4-35B-A3B-6bit`), and `~/.omlx/model_settings.json` has an entry under
+  that id.
+- **To an `lmstudio` setup:** `pkill -f omlx-server` (it runs as `omlx-server`, not `omlx serve`),
+  then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.automationhub.lmstudio-warm.plist`
+  and `launchctl kickstart gui/$(id -u)/com.automationhub.lmstudio-warm`; the job reloads Qwen 3.6.
+- After a reboot the keep-loaded job comes back by itself and oMLX does not, so the Studio
+  starts on Qwen 3.6.
+- The router has a provider per server: `lmstudio` (port 1234) and `omlx` (port 1235), both
+  with `extraBody.default.reasoning_effort: "none"`. Add a provider as in "CCR config internals".
 
 ## Quick launch with `claude-studio`
 
