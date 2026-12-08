@@ -1,0 +1,17 @@
+{
+ "model": "claude:sonnet",
+ "label": "claude-ootb",
+ "prompt_file": "/private/tmp/claude-501/s/538417428328/scratchpad/long-context.md",
+ "metrics": {
+  "run": 1,
+  "wall_s": 6.73,
+  "api_s": 5.84,
+  "input_tokens": 2,
+  "output_tokens": 174,
+  "cost_usd": 0.2321225,
+  "model_used": "claude-sonnet-5-5"
+ },
+ "content": "The spare key to the server cupboard is in drawer 7, and the cupboard is cleaned every Wednesday (this comes from the note at the end of document 1).",
+ "reasoning": "",
+ "tool_calls": []
+}

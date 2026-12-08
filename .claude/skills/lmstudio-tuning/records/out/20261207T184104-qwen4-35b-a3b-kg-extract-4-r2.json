@@ -1,0 +1,23 @@
+{
+ "model": "qwen4-35b-a3b",
+ "label": "qwen4-window2-thinking-off",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-4.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.506,
+  "prefill_tps": 490.1,
+  "decode_tps": 78.4,
+  "prompt_tokens": 248,
+  "completion_tokens": 639,
+  "reasoning_tokens": 0,
+  "wall_s": 8.654,
+  "finish_reason": "stop",
+  "run": 2,
+  "cold": false
+ },
+ "content": "```json\n{\n  \"entities\": [\n    {\"id\": \"kestrel_summit\", \"type\": \"Event\", \"name\": \"Kestrel Summit\"},\n    {\"id\": \"oslo\", \"type\": \"Place\", \"name\": \"Oslo\"},\n    {\"id\": \"nordlys\", \"type\": \"Org\", \"name\": \"Nordlys\"},\n    {\"id\": \"aurora\", \"type\": \"Product\", \"name\": \"Aurora\"},\n    {\"id\": \"fjell_energi\", \"type\": \"Org\", \"name\": \"Fjell Energi\"},\n    {\"id\": \"ingrid_saether\", \"type\": \"Person\", \"name\": \"Ingrid S\u00e6ther\"},\n    {\"id\": \"metsky\", \"type\": \"Org\", \"name\": \"MetSky\"},\n    {\"id\": \"gridharbor\", \"type\": \"Org\", \"name\": \"GridHarbor\"},\n    {\"id\": \"voltwise\", \"type\": \"Product\", \"name\": \"Voltwise\"},\n    {\"id\": \"lumen_grid\", \"type\": \"Org\", \"name\": \"Lumen Grid\"}\n  ],\n  \"relations\": [\n    {\"from\": \"kestrel_summit\", \"to\": \"oslo\", \"type\": \"located_in\", \"evidence\": \"At the Kestrel Summit in Oslo\"},\n    {\"from\": \"nordlys\", \"to\": \"fjell_energi\", \"type\": \"part_of\", \"evidence\": \"Nordlys is a unit of Fjell Energi\"},\n    {\"from\": \"nordlys\", \"to\": \"aurora\", \"type\": \"related_to\", \"evidence\": \"the Nordlys team showed Aurora, their battery-scheduling model\"},\n    {\"from\": \"ingrid_saether\", \"to\": \"nordlys\", \"type\": \"works_at\", \"evidence\": \"Its lead, Ingrid S\u00e6ther\"},\n    {\"from\": \"aurora\", \"to\": \"metsky\", \"type\": \"uses\", \"evidence\": \"Aurora uses weather data from MetSky\"},\n    {\"from\": \"ingrid_saether\", \"to\": \"gridharbor\", \"type\": \"founded\", \"evidence\": \"S\u00e6ther previously co-founded GridHarbor\"},\n    {\"from\": \"gridharbor\", \"to\": \"fjell_energi\", \"type\": \"part_of\", \"evidence\": \"GridHarbor, which Fjell bought in 2023\"},\n    {\"from\": \"aurora\", \"to\": \"voltwise\", \"type\": \"related_to\", \"evidence\": \"Aurora is pitched against Voltwise\"},\n    {\"from\": \"lumen_grid\", \"to\": \"voltwise\", \"type\": \"related_to\", \"evidence\": \"Voltwise, a product from the Danish firm Lumen Grid\"}\n  ]\n}\n```",
+ "reasoning": "",
+ "tool_calls": []
+}

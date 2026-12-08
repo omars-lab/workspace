@@ -1,0 +1,17 @@
+{
+ "model": "claude:sonnet",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-4.md",
+ "metrics": {
+  "run": 3,
+  "wall_s": 5.1,
+  "api_s": 4.37,
+  "input_tokens": 2,
+  "output_tokens": 792,
+  "cost_usd": 0.008334600000000001,
+  "model_used": "claude-sonnet-5-5"
+ },
+ "content": "{\"entities\":[{\"id\":\"e1\",\"type\":\"Event\",\"name\":\"Kestrel Summit\"},{\"id\":\"e2\",\"type\":\"Place\",\"name\":\"Oslo\"},{\"id\":\"e3\",\"type\":\"Org\",\"name\":\"Nordlys\"},{\"id\":\"e4\",\"type\":\"Product\",\"name\":\"Aurora\"},{\"id\":\"e5\",\"type\":\"Org\",\"name\":\"Fjell Energi\"},{\"id\":\"e6\",\"type\":\"Person\",\"name\":\"Ingrid S\u00e6ther\"},{\"id\":\"e7\",\"type\":\"Org\",\"name\":\"MetSky\"},{\"id\":\"e8\",\"type\":\"Org\",\"name\":\"GridHarbor\"},{\"id\":\"e9\",\"type\":\"Product\",\"name\":\"Voltwise\"},{\"id\":\"e10\",\"type\":\"Org\",\"name\":\"Lumen Grid\"},{\"id\":\"e11\",\"type\":\"Place\",\"name\":\"Denmark\"}],\"relations\":[{\"from\":\"e1\",\"to\":\"e2\",\"type\":\"occurred_at\",\"evidence\":\"At the Kestrel Summit in Oslo\"},{\"from\":\"e3\",\"to\":\"e5\",\"type\":\"part_of\",\"evidence\":\"Nordlys is a unit of Fjell Energi.\"},{\"from\":\"e6\",\"to\":\"e3\",\"type\":\"works_at\",\"evidence\":\"Its lead, Ingrid S\u00e6ther\"},{\"from\":\"e4\",\"to\":\"e7\",\"type\":\"uses\",\"evidence\":\"Aurora uses weather data from MetSky\"},{\"from\":\"e6\",\"to\":\"e8\",\"type\":\"founded\",\"evidence\":\"S\u00e6ther previously co-founded GridHarbor\"},{\"from\":\"e4\",\"to\":\"e9\",\"type\":\"competes_with\",\"evidence\":\"Aurora is pitched against Voltwise\"},{\"from\":\"e10\",\"to\":\"e11\",\"type\":\"located_in\",\"evidence\":\"the Danish firm Lumen Grid\"},{\"from\":\"e5\",\"to\":\"e8\",\"type\":\"related_to\",\"evidence\":\"GridHarbor, which Fjell bought in 2023\"},{\"from\":\"e9\",\"to\":\"e10\",\"type\":\"part_of\",\"evidence\":\"Voltwise, a product from the Danish firm Lumen Grid\"},{\"from\":\"e3\",\"to\":\"e4\",\"type\":\"related_to\",\"evidence\":\"the Nordlys team showed Aurora, their battery-scheduling model\"},{\"from\":\"e3\",\"to\":\"e1\",\"type\":\"related_to\",\"evidence\":\"At the Kestrel Summit in Oslo, the Nordlys team showed Aurora\"}]}",
+ "reasoning": "",
+ "tool_calls": []
+}

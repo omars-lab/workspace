@@ -1,0 +1,23 @@
+{
+ "model": "qwen4-35b-a3b",
+ "label": "qwen4-q4km-2.86.1",
+ "prompt_file": "/Users/omareid/.claude/skills/lmstudio-tuning/prompts/kg-extract.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.351,
+  "prefill_tps": 720.2,
+  "decode_tps": 75.2,
+  "prompt_tokens": 253,
+  "completion_tokens": 804,
+  "reasoning_tokens": 0,
+  "wall_s": 11.046,
+  "finish_reason": "stop",
+  "run": 3,
+  "cold": false
+ },
+ "content": "```json\n{\n  \"entities\": [\n    {\"id\": \"mara_lindqvist\", \"type\": \"Person\", \"name\": \"Mara Lindqvist\"},\n    {\"id\": \"norrsken_labs\", \"type\": \"Org\", \"name\": \"Norrsken Labs\"},\n    {\"id\": \"ledger_bay\", \"type\": \"Org\", \"name\": \"Ledger Bay\"},\n    {\"id\": \"stockholm\", \"type\": \"Place\", \"name\": \"Stockholm\"},\n    {\"id\": \"trino\", \"type\": \"Product\", \"name\": \"Trino\"},\n    {\"id\": \"kvarn_bank\", \"type\": \"Org\", \"name\": \"Kvarn Bank\"},\n    {\"id\": \"anders_falk\", \"type\": \"Person\", \"name\": \"Anders Falk\"},\n    {\"id\": \"snowflake\", \"type\": \"Org\", \"name\": \"Snowflake\"},\n    {\"id\": \"data_cloud_summit\", \"type\": \"Event\", \"name\": \"Data Cloud Summit\"}\n  ],\n  \"relations\": [\n    {\n      \"from\": \"mara_lindqvist\",\n      \"to\": \"norrsken_labs\",\n      \"type\": \"works_at\",\n      \"evidence\": \"Mara Lindqvist left Norrsken Labs in March 2025\"\n    },\n    {\n      \"from\": \"mara_lindqvist\",\n      \"to\": \"ledger_bay\",\n      \"type\": \"founded\",\n      \"evidence\": \"left Norrsken Labs in March 2025 to found Ledger Bay\"\n    },\n    {\n      \"from\": \"ledger_bay\",\n      \"to\": \"stockholm\",\n      \"type\": \"located_in\",\n      \"evidence\": \"a Stockholm startup that builds reconciliation software\"\n    },\n    {\n      \"from\": \"ledger_bay\",\n      \"to\": \"trino\",\n      \"type\": \"uses\",\n      \"evidence\": \"builds reconciliation software on top of the open-source Trino engine\"\n    },\n    {\n      \"from\": \"kvarn_bank\",\n      \"to\": \"ledger_bay\",\n      \"type\": \"related_to\",\n      \"evidence\": \"Ledger Bay's first customer was Kvarn Bank\"\n    },\n    {\n      \"from\": \"mara_lindqvist\",\n      \"to\": \"kvarn_bank\",\n      \"type\": \"works_at\",\n      \"evidence\": \"Lindqvist had previously run the payments team under CTO Anders Falk\"\n    },\n    {\n      \"from\": \"anders_falk\",\n      \"to\": \"kvarn_bank\",\n      \"type\": \"works_at\",\n      \"evidence\": \"CTO Anders Falk [at Kvarn Bank]\"\n    },\n    {\n      \"from\": \"anders_falk\",\n      \"to\": \"ledger_bay\",\n      \"type\": \"related_to\",\n      \"evidence\": \"Falk, who now advises Ledger Bay\"\n    },\n    {\n      \"from\": \"snowflake\",\n      \"to\": \"stockholm\",\n      \"type\": \"located_in\",\n      \"evidence\": \"Snowflake announced a Stockholm office at its Data Cloud Summit in June\"\n    },\n    {\n      \"from\": \"data_cloud_summit\",\n      \"to\": \"snowflake\",\n      \"type\": \"related_to\",\n      \"evidence\": \"Snowflake announced a Stockholm office at its Data Cloud Summit\"\n    }\n  ]\n}\n```",
+ "reasoning": "",
+ "tool_calls": []
+}

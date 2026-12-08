@@ -1,0 +1,17 @@
+{
+ "model": "claude:haiku",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-3.md",
+ "metrics": {
+  "run": 3,
+  "wall_s": 8.44,
+  "api_s": 7.61,
+  "input_tokens": 2,
+  "output_tokens": 1954,
+  "cost_usd": 0.0010261399999999998,
+  "model_used": "claude-haiku-5-5"
+ },
+ "content": "{\"entities\":[{\"id\":\"brightwater\",\"type\":\"Org\",\"name\":\"Brightwater Food Co-op\"},{\"id\":\"ashford\",\"type\":\"Place\",\"name\":\"Ashford\"},{\"id\":\"fernleaf\",\"type\":\"Product\",\"name\":\"Fernleaf\"},{\"id\":\"okafor\",\"type\":\"Person\",\"name\":\"Dana Okafor\"},{\"id\":\"brandt\",\"type\":\"Person\",\"name\":\"Lee Brandt\"},{\"id\":\"city_council\",\"type\":\"Org\",\"name\":\"City Council\"},{\"id\":\"ashford_market\",\"type\":\"Org\",\"name\":\"Ashford Market\"},{\"id\":\"pantry_link\",\"type\":\"Org\",\"name\":\"Pantry Link\"},{\"id\":\"harvest_fair_dispute\",\"type\":\"Event\",\"name\":\"Harvest Fair dispute\"}],\"relations\":[{\"from\":\"brightwater\",\"to\":\"ashford\",\"type\":\"located_in\",\"evidence\":\"The Brightwater Food Co-op in Ashford\"},{\"from\":\"brightwater\",\"to\":\"fernleaf\",\"type\":\"uses\",\"evidence\":\"The Brightwater Food Co-op in Ashford runs on Fernleaf, an inventory app\"},{\"from\":\"okafor\",\"to\":\"fernleaf\",\"type\":\"related_to\",\"evidence\":\"Fernleaf, an inventory app built by two members, Dana Okafor and Lee Brandt\"},{\"from\":\"brandt\",\"to\":\"fernleaf\",\"type\":\"related_to\",\"evidence\":\"Fernleaf, an inventory app built by two members, Dana Okafor and Lee Brandt. ... Brandt kept maintaining it alone\"},{\"from\":\"okafor\",\"to\":\"brightwater\",\"type\":\"related_to\",\"evidence\":\"built by two members, Dana Okafor and Lee Brandt\"},{\"from\":\"brandt\",\"to\":\"brightwater\",\"type\":\"related_to\",\"evidence\":\"built by two members, Dana Okafor and Lee Brandt\"},{\"from\":\"okafor\",\"to\":\"city_council\",\"type\":\"works_at\",\"evidence\":\"When Okafor moved to the city council\"},{\"from\":\"ashford_market\",\"to\":\"brightwater\",\"type\":\"competes_with\",\"evidence\":\"The co-op's rival, Ashford Market\"},{\"from\":\"ashford_market\",\"to\":\"pantry_link\",\"type\":\"uses\",\"evidence\":\"Ashford Market buys its stock through the regional Pantry Link network\"},{\"from\":\"brightwater\",\"to\":\"pantry_link\",\"type\":\"related_to\",\"evidence\":\"which the co-op left in 2024 after the Harvest Fair dispute\"},{\"from\":\"brightwater\",\"to\":\"harvest_fair_dispute\",\"type\":\"related_to\",\"evidence\":\"which the co-op left in 2024 after the Harvest Fair dispute\"}]}",
+ "reasoning": "",
+ "tool_calls": []
+}

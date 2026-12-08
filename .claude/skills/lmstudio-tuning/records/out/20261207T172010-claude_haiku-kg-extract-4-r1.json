@@ -1,0 +1,17 @@
+{
+ "model": "claude:haiku",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-4.md",
+ "metrics": {
+  "run": 1,
+  "wall_s": 8.63,
+  "api_s": 7.79,
+  "input_tokens": 2,
+  "output_tokens": 1975,
+  "cost_usd": 0.00133778,
+  "model_used": "claude-haiku-5-5"
+ },
+ "content": "{\"entities\":[{\"id\":\"kestrel_summit\",\"type\":\"Event\",\"name\":\"Kestrel Summit\"},{\"id\":\"oslo\",\"type\":\"Place\",\"name\":\"Oslo\"},{\"id\":\"nordlys\",\"type\":\"Org\",\"name\":\"Nordlys\"},{\"id\":\"fjell_energi\",\"type\":\"Org\",\"name\":\"Fjell Energi\"},{\"id\":\"aurora\",\"type\":\"Product\",\"name\":\"Aurora\"},{\"id\":\"ingrid_saether\",\"type\":\"Person\",\"name\":\"Ingrid S\u00e6ther\"},{\"id\":\"metsky\",\"type\":\"Org\",\"name\":\"MetSky\"},{\"id\":\"gridharbor\",\"type\":\"Org\",\"name\":\"GridHarbor\"},{\"id\":\"voltwise\",\"type\":\"Product\",\"name\":\"Voltwise\"},{\"id\":\"lumen_grid\",\"type\":\"Org\",\"name\":\"Lumen Grid\"}],\"relations\":[{\"from\":\"kestrel_summit\",\"to\":\"oslo\",\"type\":\"occurred_at\",\"evidence\":\"At the Kestrel Summit in Oslo\"},{\"from\":\"nordlys\",\"to\":\"aurora\",\"type\":\"related_to\",\"evidence\":\"the Nordlys team showed Aurora, their battery-scheduling model\"},{\"from\":\"aurora\",\"to\":\"kestrel_summit\",\"type\":\"related_to\",\"evidence\":\"At the Kestrel Summit in Oslo, the Nordlys team showed Aurora\"},{\"from\":\"nordlys\",\"to\":\"fjell_energi\",\"type\":\"part_of\",\"evidence\":\"Nordlys is a unit of Fjell Energi\"},{\"from\":\"ingrid_saether\",\"to\":\"nordlys\",\"type\":\"works_at\",\"evidence\":\"Its lead, Ingrid S\u00e6ther, said Aurora uses weather data from MetSky\"},{\"from\":\"aurora\",\"to\":\"metsky\",\"type\":\"uses\",\"evidence\":\"Aurora uses weather data from MetSky, though she noted MetSky is not a partner, only a data vendor\"},{\"from\":\"ingrid_saether\",\"to\":\"gridharbor\",\"type\":\"founded\",\"evidence\":\"S\u00e6ther previously co-founded GridHarbor, which Fjell bought in 2023\"},{\"from\":\"fjell_energi\",\"to\":\"gridharbor\",\"type\":\"related_to\",\"evidence\":\"S\u00e6ther previously co-founded GridHarbor, which Fjell bought in 2023\"},{\"from\":\"aurora\",\"to\":\"voltwise\",\"type\":\"competes_with\",\"evidence\":\"Aurora is pitched against Voltwise, a product from the Danish firm Lumen Grid\"},{\"from\":\"voltwise\",\"to\":\"lumen_grid\",\"type\":\"related_to\",\"evidence\":\"Voltwise, a product from the Danish firm Lumen Grid\"}]}",
+ "reasoning": "",
+ "tool_calls": []
+}

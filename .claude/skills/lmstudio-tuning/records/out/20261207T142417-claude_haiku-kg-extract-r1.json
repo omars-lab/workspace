@@ -1,0 +1,17 @@
+{
+ "model": "claude:haiku",
+ "label": "claude-ootb",
+ "prompt_file": "/Users/omareid/.claude/skills/lmstudio-tuning/prompts/kg-extract.md",
+ "metrics": {
+  "run": 1,
+  "wall_s": 13.41,
+  "api_s": 12.25,
+  "input_tokens": 2,
+  "output_tokens": 3079,
+  "cost_usd": 0.0017825999999999999,
+  "model_used": "claude-haiku-5-5"
+ },
+ "content": "{\"entities\":[{\"id\":\"mara_lindqvist\",\"type\":\"Person\",\"name\":\"Mara Lindqvist\"},{\"id\":\"anders_falk\",\"type\":\"Person\",\"name\":\"Anders Falk\"},{\"id\":\"norrsken_labs\",\"type\":\"Org\",\"name\":\"Norrsken Labs\"},{\"id\":\"ledger_bay\",\"type\":\"Org\",\"name\":\"Ledger Bay\"},{\"id\":\"kvarn_bank\",\"type\":\"Org\",\"name\":\"Kvarn Bank\"},{\"id\":\"snowflake\",\"type\":\"Org\",\"name\":\"Snowflake\"},{\"id\":\"stockholm\",\"type\":\"Place\",\"name\":\"Stockholm\"},{\"id\":\"trino\",\"type\":\"Product\",\"name\":\"Trino\"},{\"id\":\"reconciliation_software\",\"type\":\"Product\",\"name\":\"Reconciliation software\"},{\"id\":\"data_cloud_summit\",\"type\":\"Event\",\"name\":\"Snowflake Data Cloud Summit\"},{\"id\":\"snowflake_stockholm_announcement\",\"type\":\"Event\",\"name\":\"Snowflake Stockholm office announcement\"}],\"relations\":[{\"from\":\"mara_lindqvist\",\"to\":\"ledger_bay\",\"type\":\"founded\",\"evidence\":\"Lindqvist left Norrsken Labs in March 2025 to found Ledger Bay\"},{\"from\":\"mara_lindqvist\",\"to\":\"norrsken_labs\",\"type\":\"works_at\",\"evidence\":\"Lindqvist left Norrsken Labs in March 2025 to found Ledger Bay (former employment)\"},{\"from\":\"mara_lindqvist\",\"to\":\"kvarn_bank\",\"type\":\"works_at\",\"evidence\":\"Lindqvist had previously run the payments team at Kvarn Bank\"},{\"from\":\"anders_falk\",\"to\":\"kvarn_bank\",\"type\":\"works_at\",\"evidence\":\"Kvarn Bank, where Lindqvist had previously run the payments team under CTO Anders Falk\"},{\"from\":\"anders_falk\",\"to\":\"ledger_bay\",\"type\":\"related_to\",\"evidence\":\"Falk, who now advises Ledger Bay\"},{\"from\":\"ledger_bay\",\"to\":\"stockholm\",\"type\":\"located_in\",\"evidence\":\"Ledger Bay, a Stockholm startup\"},{\"from\":\"ledger_bay\",\"to\":\"trino\",\"type\":\"uses\",\"evidence\":\"builds reconciliation software on top of the open-source Trino engine\"},{\"from\":\"ledger_bay\",\"to\":\"reconciliation_software\",\"type\":\"related_to\",\"evidence\":\"Ledger Bay ... builds reconciliation software\"},{\"from\":\"ledger_bay\",\"to\":\"kvarn_bank\",\"type\":\"related_to\",\"evidence\":\"Ledger Bay's first customer was Kvarn Bank\"},{\"from\":\"trino\",\"to\":\"snowflake\",\"type\":\"competes_with\",\"evidence\":\"Falk has argued that Trino-based tooling will eat into Snowflake's mid-market share (a prediction, not an established fact)\"},{\"from\":\"snowflake\",\"to\":\"stockholm\",\"type\":\"located_in\",\"evidence\":\"Snowflake announced a Stockholm office at its Data Cloud Summit in June\"},{\"from\":\"snowflake_stockholm_announcement\",\"to\":\"data_cloud_summit\",\"type\":\"occurred_at\",\"evidence\":\"Snowflake announced a Stockholm office at its Data Cloud Summit in June\"},{\"from\":\"snowflake_stockholm_announcement\",\"to\":\"snowflake\",\"type\":\"related_to\",\"evidence\":\"Snowflake, for its part, announced a Stockholm office\"}]}",
+ "reasoning": "",
+ "tool_calls": []
+}

@@ -22,7 +22,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -z "$PROMPT_FILE" ] && PROMPT_FILE="$HERE/../prompts/agent-turn.md"
 [ -f "$PROMPT_FILE" ] || { echo "no prompt file: $PROMPT_FILE" >&2; exit 2; }
 
-python3 - "$MODEL" "$RUNS" "$PROMPT_FILE" "$MAXTOK" "$LMS_URL" "$LABEL" "${BENCH_NOCACHE:-0}" "${BENCH_EXTRA:-{\}}" "${BENCH_OUT:-}" <<'PY'
+python3 - "$MODEL" "$RUNS" "$PROMPT_FILE" "$MAXTOK" "$LMS_URL" "$LABEL" "${BENCH_NOCACHE:-0}" "${BENCH_EXTRA:-}" "${BENCH_OUT:-}" <<'PY'
 import uuid, json, sys, time, urllib.request, statistics, datetime, os, re
 model, runs, pf, maxtok, url, label = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), sys.argv[5], sys.argv[6]
 prompt = open(pf).read()

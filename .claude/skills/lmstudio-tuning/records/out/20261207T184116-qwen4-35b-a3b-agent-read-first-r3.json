@@ -1,0 +1,23 @@
+{
+ "model": "qwen4-35b-a3b",
+ "label": "qwen4-window2-thinking-off",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/agent-read-first.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.306,
+  "prefill_tps": 835.5,
+  "decode_tps": 76.9,
+  "prompt_tokens": 256,
+  "completion_tokens": 66,
+  "reasoning_tokens": 0,
+  "wall_s": 1.165,
+  "finish_reason": "stop",
+  "run": 3,
+  "cold": false
+ },
+ "content": "I need to see the source code around line 42 to understand how `inv` is structured and what the fix should be.\n\n```json\n{\n  \"tool\": \"read_file\",\n  \"args\": {\n    \"path\": \"lib/invoice.py\"\n  }\n}\n```",
+ "reasoning": "",
+ "tool_calls": []
+}
