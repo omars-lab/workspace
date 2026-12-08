@@ -1,5 +1,5 @@
 {
- "model": "qwen3.6-35b-a3b-mtp",
+ "model": "qwen4-ggml-1207 (served under the router name qwen3.6-35b-a3b-mtp)",
  "label": "qwen4-ggml-1207-mtp-llama",
  "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-2.md",
  "extra": {
