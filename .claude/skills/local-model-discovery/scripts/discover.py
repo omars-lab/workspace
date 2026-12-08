@@ -25,7 +25,18 @@ CONVERTERS = ["lmstudio-community", "ggml-org", "mlx-community", "unsloth"]
 TEXT_TAGS = {"text-generation", "image-text-to-text", "any-to-any", None}
 # Quantized copies, non-chat models, and domain models (medical, GUI agents, shopping...) that cannot
 # stand in for a general coding model.
-SKIP = re.compile(r"(fp8|fp4|nvfp4|gptq|awq|int4|int8|bnb|gguf|-mlx|base$|-base-|reward|guard|safety|embed|rerank|ocr|tts|asr|med|gui|vln|ecom|web|decider|sing|audio|speech|robot|drive)", re.I)
+SKIP = re.compile(r"(fp8|fp4|nvfp4|gptq|awq|int4|int8|bnb|gguf|-mlx|base$|-base-|reward|guard|safety|embed|rerank|ocr|tts|asr|med|gui|vln|ecom|web|decider|sing|audio|speech|robot|drive|image|vision|-vl\b|-vl-|decision)", re.I)
+# Another vendor's family name in the model's own name ("ZwZ2-27B-Qwen3.8", "Foo-Llama-3") marks a
+# fine-tune of that base. Those are left out: test the base instead.
+BASES = {"qwen": "Qwen", "llama": "meta-llama", "gemma": "google", "mistral": "mistralai", "deepseek": "deepseek-ai"}
+
+
+def finetune_of(model_id):
+    org, name = model_id.split("/", 1)
+    for word, owner in BASES.items():
+        if word in name.lower() and org.lower() != owner.lower():
+            return owner
+    return None
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORDS = os.path.join(HERE, "..", "..", "lmstudio-tuning", "records")
 
@@ -116,7 +127,7 @@ def candidates(vendors, days, budget_gb, min_b):
         for m in rows:
             created = datetime.fromisoformat(m.get("createdAt", "1970-01-01T00:00:00.000Z").replace("Z", "+00:00"))
             total = (m.get("safetensors") or {}).get("total") or 0
-            if created < since or not total or m.get("pipeline_tag") not in TEXT_TAGS or SKIP.search(m["id"]):
+            if created < since or not total or m.get("pipeline_tag") not in TEXT_TAGS or SKIP.search(m["id"]) or finetune_of(m["id"]):
                 continue
             if total < min_b * 1e9:   # too small to stand in for Claude Code's model
                 continue
@@ -186,7 +197,9 @@ def selftest():
     assert speed("Qwen/Qwen4-35B-A3B", {}, 56.8e9) == "fast" and speed("x/Dense-70B", {}, 70e9) == "slow"
     assert family("Qwen/Qwen4-35B-A3B-Instruct-2512") == "qwen4-35b-a3b"
     assert SKIP.search("Qwen/Qwen4-35B-A3B-FP8") and not SKIP.search("Qwen/Qwen4-35B-A3B")
-    print("ok: 7 self-tests passed")
+    assert SKIP.search("MiniMaxAI/MiniMax-H3-Image-PE") and SKIP.search("tencent/WeMM-Decision-27B")
+    assert finetune_of("inclusionAI/ZwZ2-27B-Qwen3.8") == "Qwen" and finetune_of("Qwen/Qwen4-35B-A3B") is None
+    print("ok: 9 self-tests passed")
 
 
 def main():
