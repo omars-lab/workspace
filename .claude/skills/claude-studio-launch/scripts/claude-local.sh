@@ -120,4 +120,11 @@ if ! curl -s -m 2 http://127.0.0.1:3457/health >/dev/null; then
 fi
 log gateway_ok
 if [ "$CHECK_ONLY" = 1 ]; then echo "claude-local: setup matches $SETUP" >&2; exit 0; fi
-exec ccr default-claude-code cli -- --model "$MODEL" "$@"
+# 5. Claude Code doesn't know a local model's context size and assumes 1M tokens, so it would let
+#    a conversation grow past what the server holds and the server would refuse it. Tell it the
+#    context the setup loads; it keeps its own buffer below that and compacts there.
+CTX=$(get load.context)
+case "$CTX" in ''|*[!0-9]*) fail "load.context in $SETUP is '$CTX', not a number" "set load.context to the context the server loads, e.g. 131072" ;; esac
+WINDOW=$CTX
+log launch "model=$MODEL context=$CTX compact_window=$WINDOW"
+exec ccr default-claude-code cli -- --model "$MODEL" --settings "{\"autoCompactWindow\": $WINDOW}" "$@"
