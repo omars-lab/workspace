@@ -9,7 +9,7 @@
 #   BENCH_LABEL=gguf-fa-on-kvq8        (free text stored with the result)
 #   BENCH_EXTRA='{"reasoning_effort":"none"}'  (JSON merged into every request body: per-request levers)
 #   BENCH_API_KEY=<key>               (sent as "Authorization: Bearer <key>"; servers like oMLX refuse network requests without one)
-#   BENCH_OUT=records/out              (dir; when set, each run's content/reasoning/tool_calls is saved as JSON for quality scoring)
+#   BENCH_OUT=<dir>                    (e.g. "$(. scripts/run-dir.sh; tuning_run_dir <label>)"; when set, each run's content/reasoning/tool_calls is saved as JSON for quality scoring)
 #   BENCH_NOCACHE=1                    (prepend a per-run nonce: measures true prefill instead of prompt-cache reuse;
 #                                       default keeps the prompt identical, which is what an agent loop sees)
 #
@@ -99,6 +99,6 @@ def med(k):
 summary = {"model": model, "label": label, "ts": datetime.datetime.now().isoformat(timespec="seconds"),
            "runs": runs, "warm_runs": len(warm), "prompt_file": pf.split("/")[-1], "max_tokens": maxtok, "extra": extra, "nocache": nocache,
            "median_ttft_s": med("ttft_s"), "median_prefill_tps": med("prefill_tps"),
-           "median_decode_tps": med("decode_tps"), "prompt_tokens": warm[0].get("prompt_tokens")}
+           "median_decode_tps": med("decode_tps"), "prompt_tokens": warm[0].get("prompt_tokens"), "out_dir": os.path.basename(outdir.rstrip("/")) if outdir else None}
 print("SUMMARY " + json.dumps(summary))
 PY

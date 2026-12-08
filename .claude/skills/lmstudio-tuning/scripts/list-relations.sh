@@ -4,7 +4,7 @@
 # fence) or that use names instead of ids. Reads bench.sh / claude-ref.sh output files.
 #
 #   scripts/list-relations.sh <out-file.json> [more...]
-#   e.g. scripts/list-relations.sh records/out/*-kg-extract-3-r*.json
+#   e.g. scripts/list-relations.sh "$TUNING_DATA"/2026-12-07T*-serving-G*/*-kg-extract-3-r*.json
 set -euo pipefail
 [ "$#" -gt 0 ] || { echo "usage: $0 <out-file.json>..." >&2; exit 2; }
 python3 - "$@" <<'PY'

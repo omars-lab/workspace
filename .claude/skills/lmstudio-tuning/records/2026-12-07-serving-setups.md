@@ -42,8 +42,8 @@ the same); use llama-server in upgrade windows when LM Studio's engine lags. Oma
 oMLX 0.8.5 from source (`~/opt/omlx/v0.8.5`, Python 3.12 venv via uv), model
 `~/opt/models/mlx/Qwen4-35B-A3B-4bit` (mlx-community, 30 GB). Served on :1234 under the router's
 name with `--api-key` (the router's key) and `--memory-guard-gb 60`. Labels in `bench-log.jsonl`:
-`serving-G-omlx-0.8.5-qwen4-mlx4bit-run1..3`, `qwen4-mlx4bit-omlx*`; answers in `out/` as
-`*-qwen4-mlx4bit-omlx-as-router-name-*`.
+`serving-G-omlx-0.8.5-qwen4-mlx4bit-run1..3`, `qwen4-mlx4bit-omlx*`; answers in iCloud `tuning/2026-12-08T0255*Z-serving-G-*/`
+and `tuning/2026-12-08T025927Z-qwen4-mlx4bit-omlx/`.
 
 Prompt reading did not match the community's ~2,100 tok/s (we got 1,100–1,130), but this install
 lacked oMLX's native kernels (`native_kernel_status()`: all five unavailable).

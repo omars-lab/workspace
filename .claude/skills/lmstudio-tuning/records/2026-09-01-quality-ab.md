@@ -16,7 +16,7 @@ coder-tuned MLX model produces better tool calls and better KG extraction.
 | B | `qwen/qwen3-coder-30b` | MLX 4bit | same | 2 × 2 prompts |
 
 Prompts: `prompts/agent-turn.md` (tool-call next step) and `prompts/kg-extract.md` (KG JSON).
-Raw outputs: `records/out/20260901T2254*-*.json`; speed lines: `bench-log.jsonl` label
+Raw outputs: iCloud `tuning/2026-09-02T0354*Z-quality-ab-reasoning_effort-none/`; speed lines: `bench-log.jsonl` label
 `quality-ab reasoning_effort=none`.
 
 ## Speed (warm, nonce'd, medians)
