@@ -114,17 +114,19 @@ decision where it lives:
 ### 5a. Ship a changed setup to `claude-local`
 
 `claude-local` (a shell command; the script is `claude-studio-launch/scripts/claude-local.sh`)
-launches Claude Code on whatever `claude-studio-launch/current-setup.json` says, and refuses to
-start when the router or the Studio disagree with that file. So when a decision changes the
-everyday setup (server, model, port, load flags, router extras):
+launches Claude Code on one of the setups in `claude-studio-launch/setups/`. Plain `claude-local`
+runs the one `claude-studio-launch/current-setup.json` names; `claude-local-<setup>` runs a named
+one, swapping the Studio over. So:
 
-1. Change the router (CCR SQLite provider, `Router.default`) and the Studio (the warm job, or the
-   new server's background job) first, as the decision's record says.
-2. Edit `current-setup.json` in the same PR as the record: the changed fields, `decided`,
-   `record` (the new record's path) and `blog_post` (step 5b). A server other than `lmstudio` or
-   `omlx` needs a check added to `claude-local.sh` in that PR, or the script stops loudly.
-3. Run `claude-local --check`; it must print `setup matches`. Then one real session:
-   `claude-local -p "Reply with exactly: local ok" --output-format json --no-session-persistence`.
+- **A decision switches the everyday setup:** in the same PR as the record, change
+  `current-setup.json`'s `setup`, `decided`, `record` and `blog_post` (step 5b), and the keep-loaded
+  job if the new setup runs on LM Studio.
+- **A setup worth launching by name** (a candidate, or a second model kept around): add
+  `setups/<name>.json`, its router provider (claude-studio-launch, "CCR config internals"), and a
+  `claude-local-<name>` function in the workspace's `functions-tools/claude-local.sh`. A server
+  other than `lmstudio` or `omlx` needs its check and swap added to `claude-local.sh`.
+- **Then check:** `claude-local[-<name>] --check`, and one real session each way, since a swap
+  changes the Studio: `claude-local-<name> -p "Reply with exactly: local ok"`.
 
 A decision that keeps today's setup changes nothing here; it still gets a record.
 
@@ -133,8 +135,10 @@ A decision that keeps today's setup changes nothing here; it still gets a record
 Every round of experiments that ends in a decision (switch or stay) gets a post on the blog
 (`omars-lab.github.io`, `bytesofpurpose-blog/docs/craft/generative-ai/my-genai-workflow/`), so
 the numbers reach readers and the next round starts from them. Model the post on
-`setting-up-a-local-model-rig.md`: the questions and the strategy for each, the experiments,
-the numbers, the configuration arrived at, how to repeat it, an appendix with the test texts.
+`setting-up-a-local-model-rig.md`: the journey, the experiments, the numbers, the configuration
+arrived at, how to repeat it, key takeaways for readers' own rigs, and the appendices (the
+questions with their strategies, the wiring, the configurations, the test texts). Write the
+journey with the blog repo's `write-post-journey` skill.
 
 - **One post per round**, linked from the last one ("what changed since"), not an endless edit
   of the first. A small follow-up (one more measurement) may update the existing post instead.
