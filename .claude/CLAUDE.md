@@ -129,8 +129,10 @@ signed in to the paid team and wrangler already had a named login.)
 When Omar hands over something you can't fully use as it is (a link, a file, a screenshot, a
 format you have no reader for), the answer is never "I can't open that" or "that needs your OK".
 Work out what extra tooling would get you the context he expects you to read from it, build or
-find it, use it on his input, and write it down where that repo keeps its tools (a skill, a
-script, its docs) so the next time is quick.
+find it, and use it on his input. For a file format you have no reader for, either find a
+standard tool that reads it and ask before installing it, or build a reusable skill that reads it
+(its SKILL.md, with the scripts in that skill's `scripts/` folder), so the next time is quick;
+never decode it with a throwaway command that leaves nothing behind.
 
 - **Investigate before you refuse.** Check how far a rule really reaches before you cite it. A rule
   about what a repo may *keep* is not a rule against *reading* what he sent.
