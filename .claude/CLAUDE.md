@@ -124,6 +124,8 @@ blocked/need input"; "this still feels like blockers … i gave solutions to unb
 after a plan listed an Apple membership and a Cloudflare token as needs; Xcode was already
 signed in to the paid team and wrangler already had a named login.)
 
+- **Ask for the permission that keeps blocking you.** When a permission check refuses a step that will come up again, don't route around it or hand over a command every time. Ask once, giving the exact `/permissions` rules to add as patterns (`Bash(git push:*)`, not one exact command), what each one lets through, and whether it goes in User or Project settings. A deliberate lock stays a lock. Details: ~/.claude/tenets/ask-for-the-permission-that-keeps-blocking.md
+
 ## Input you can't use yet: build the tool, don't push back
 
 When Omar hands over something you can't fully use as it is (a link, a file, a screenshot, a
