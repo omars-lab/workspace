@@ -1,0 +1,23 @@
+{
+ "model": "qwen3.6",
+ "label": "serving-Cplus-rerun2",
+ "prompt_file": "/private/tmp/claude-501/s/538417428328/scratchpad/long-context.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.919,
+  "prefill_tps": 44172.5,
+  "decode_tps": 101.3,
+  "prompt_tokens": 40584,
+  "completion_tokens": 22,
+  "reasoning_tokens": null,
+  "wall_s": 1.136,
+  "finish_reason": "stop",
+  "run": 1,
+  "cold": false
+ },
+ "content": "The spare key to the server cupboard is in drawer 7, and the cupboard is cleaned every Wednesday.",
+ "reasoning": "",
+ "tool_calls": []
+}

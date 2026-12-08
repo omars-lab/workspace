@@ -1,0 +1,23 @@
+{
+ "model": "qwen3.6",
+ "label": "serving-Cplus-rerun3",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/scripts/../prompts/kg-extract.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.828,
+  "prefill_tps": 291.1,
+  "decode_tps": 74.9,
+  "prompt_tokens": 241,
+  "completion_tokens": 585,
+  "reasoning_tokens": null,
+  "wall_s": 8.639,
+  "finish_reason": "stop",
+  "run": 1,
+  "cold": false
+ },
+ "content": "{\n\"entities\": [\n{\"id\": \"e1\", \"type\": \"Person\", \"name\": \"Mara Lindqvist\"},\n{\"id\": \"e2\", \"type\": \"Org\", \"name\": \"Norrsken Labs\"},\n{\"id\": \"e3\", \"type\": \"Org\", \"name\": \"Ledger Bay\"},\n{\"id\": \"e4\", \"type\": \"Place\", \"name\": \"Stockholm\"},\n{\"id\": \"e5\", \"type\": \"Product\", \"name\": \"Trino\"},\n{\"id\": \"e6\", \"type\": \"Org\", \"name\": \"Kvarn Bank\"},\n{\"id\": \"e7\", \"type\": \"Person\", \"name\": \"Anders Falk\"},\n{\"id\": \"e8\", \"type\": \"Product\", \"name\": \"Snowflake\"},\n{\"id\": \"e9\", \"type\": \"Event\", \"name\": \"Data Cloud Summit\"}\n],\n\"relations\": [\n{\"from\": \"e1\", \"to\": \"e2\", \"type\": \"works_at\", \"evidence\": \"Mara Lindqvist left Norrsken Labs\"},\n{\"from\": \"e1\", \"to\": \"e3\", \"type\": \"founded\", \"evidence\": \"to found Ledger Bay\"},\n{\"from\": \"e3\", \"to\": \"e4\", \"type\": \"located_in\", \"evidence\": \"a Stockholm startup\"},\n{\"from\": \"e3\", \"to\": \"e5\", \"type\": \"uses\", \"evidence\": \"builds reconciliation software on top of the open-source Trino engine\"},\n{\"from\": \"e1\", \"to\": \"e6\", \"type\": \"works_at\", \"evidence\": \"Kvarn Bank, where Lindqvist had previously run the payments team\"},\n{\"from\": \"e1\", \"to\": \"e7\", \"type\": \"related_to\", \"evidence\": \"under CTO Anders Falk\"},\n{\"from\": \"e7\", \"to\": \"e3\", \"type\": \"related_to\", \"evidence\": \"Falk, who now advises Ledger Bay\"},\n{\"from\": \"e5\", \"to\": \"e8\", \"type\": \"competes_with\", \"evidence\": \"Trino-based tooling will eat into Snowflake's mid-market share\"},\n{\"from\": \"e8\", \"to\": \"e4\", \"type\": \"located_in\", \"evidence\": \"announced a Stockholm office\"},\n{\"from\": \"e8\", \"to\": \"e9\", \"type\": \"occurred_at\", \"evidence\": \"announced a Stockholm office at its Data Cloud Summit\"}\n]\n}",
+ "reasoning": "",
+ "tool_calls": []
+}

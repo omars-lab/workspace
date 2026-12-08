@@ -9,19 +9,29 @@ files, `-c 131072 -np 4 --kv-unified -ngl 999 -fa on --reasoning off`. Measured 
 |---|---|---|---|---|---|
 | **A** LM Studio 2.83 + Qwen3.6 (MTP) — today | 155–162 | 36.6–36.7 s | 0.78–0.84 s | 10.0–11.6 s (2,264–2,446) | via the router: passed, 7 turns, 29–32 s (two earlier runs) |
 | **C** llama-server + Qwen3.6 | 97 | 33.9 s | 0.83 s | 15.1 s (~2,850) | direct: passed, 10 turns, 36 s |
-| **C+** llama-server + Qwen3.6 + MTP | **172** | 36.8 s | 0.81 s | 11.6 s (~2,970) | direct: passed, 12 turns, 33 s |
+| **C+** llama-server + Qwen3.6 + MTP (4 runs) | **172–175** | 36.7–36.8 s | 0.76–0.82 s | 10.3–14.1 s (2,539–2,987) | direct: passed, 12 turns, 33 s |
 | **B** LM Studio 2.86.1 + Qwen4 | 75 (95–102 with MTP) | not measured | not measured | not measured | via the router: passed, 12 turns, 65 s |
 | **D** llama-server + Qwen4 | 77 | **30.9 s** | **0.53 s** | 18.0 s (~3,020) | **fails direct**: see below |
 | **D+** llama-server + Qwen4 + MTP (old file) | 112 | 33.3 s | 0.59 s | 16.1 s (~2,950) | not run (same failure) |
+| **E0** llama-server + Qwen4, ggml-org's Dec 7 build, no MTP | 74 | 30.2 s | 0.72 s | 18.7 s (3,153) | not run (same failure as D) |
+| **E** llama-server + Qwen4, ggml-org's Dec 7 build + its updated MTP file (Q8_0) | **147** | 32.7 s | 0.84 s | 12.2 s (3,153) | not run (same failure as D) |
 
-**Fastest: about a tie between C+ and today's A.** C+ writes a little faster per token (172
-against A's 155–162, one run, and MTP's gain depends on the text it writes). But in the four-at-once
-test it took 11.6 s, the slow end of A's 10.0–11.6 s, because its answers were ~25% longer for the
-same four prompts (its answers weren't saved, so why is not known). What a person waits for is
-seconds per answer, and there the two are level. Reading long prompts is the same.
-*(Corrected 2026-12-07: the first version of this doc said C+ was 8% faster and got "12% more
-done" four at once; that compared tokens per second, which rewards longer answers.)* Qwen4 reads long
-prompts fastest (31–33 s), but writes slower than Qwen3.6 on any server.
+**Fastest: a tie, settled in a second window (20:00–20:08) — no reason to switch.** C+ ran three
+more times with answers saved. It writes faster per token (172–175 against A's 155–162), but its
+answers to the same prompt are 686–788 tokens against A's 559–564, so each answer takes longer
+(4.3–4.9 s against 3.8–4.0 s), and four at once took 10.3–14.1 s against 10.0–11.6 s. The extra
+tokens are layout, not content: llama-server's answers print the same JSON one field per line,
+LM Studio's compactly (different chat-template and sampling defaults). Reading long prompts is the
+same. *(Corrected 2026-12-07: the first version of this doc said C+ was 8% faster and got "12% more
+done" four at once; that compared tokens per second, which rewards longer answers.)*
+
+**Qwen4 with Qwen's updated MTP file (E) nearly closes its speed gap.** ggml-org (llama.cpp's own
+team) published a Dec 7 build with the updated MTP layer as a separate file
+(`mtp-Qwen4-35B-A3B-Q8_0.gguf`, loaded with `-md <file> --spec-type draft-mtp`). Its guesses are
+accepted 96–99% of the time (the old file: ~69%), and writing speed doubles from 74 to 147 tok/s,
+close to Qwen3.6's 155–175. It reads long prompts faster than Qwen3.6 (30–33 s against 37 s).
+Its answers are longer still (711 tokens), so per answer it is 5.2 s against Qwen3.6's 3.8–4.9 s.
+It still can't be reached by Claude Code directly on llama-server (the template problem below).
 
 **Recommendation:** stay on LM Studio day to day (C+ ties A on seconds per answer, long prompts
 the same); use llama-server in upgrade windows when LM Studio's engine lags. Omar decides.

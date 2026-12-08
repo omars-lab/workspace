@@ -212,6 +212,13 @@ thinking on is the best local option measured (3/3/3 on three of four texts, ~25
 would run as a separate on-demand job with Qwen3.6 unloaded, since both do not fit beside the
 embedder under the 72 GiB limit. Whether that beats sending extraction to Haiku is Omar's call.
 
+**Update 20:08 (serving window, `records/2026-12-07-serving-setups.md`):** ggml-org's Dec 7 Qwen4
+build with Qwen's updated MTP layer, on llama-server b13056, writes **147 tok/s** (96–99% of MTP
+guesses accepted; 74 without), close to Qwen3.6's 155–175, and reads a 40K prompt faster (33 s
+against 37 s). The speed objection above is mostly gone, but only on llama-server, and Claude Code
+can't reach Qwen4 there directly (its chat template refuses Claude Code's effort field). Next: the
+router path on llama-server, then re-score extraction and the bug fix on this build.
+
 Worth a second look when: an LM Studio engine built on llama.cpp after Dec 7 ships (Metal and
 MTP fixes, and Qwen's updated MTP head, which needs a re-download); or for the extraction batch
 only, where speed matters less than quality (run it as a separate, on-demand job, never next to
