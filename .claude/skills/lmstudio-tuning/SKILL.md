@@ -164,8 +164,8 @@ model out come first.
    `scripts/claude-ref.sh <haiku|sonnet|opus|fable> 3 <prompt>`: Claude Code in safe mode, no
    CLAUDE.md, skills, plugins or tools, so it is Claude as shipped, on the subscription login.
    Score both answers on the same 0–3 rubric. Compare **quality** and **wall seconds per
-   answer**; tok/s over a network API is not comparable to local decode. Then run one real task
-   both ways with `scripts/real-task.sh claude sonnet` and `scripts/real-task.sh studio <key>`
+   answer**; tok/s over a network API is not comparable to local decode. Then run the three real tasks (one bug fix tells you little about agent speed; run each two or three times)
+   both ways with `scripts/real-task.sh claude sonnet` and `scripts/real-task.sh studio <key>`, with `REALTASK=invoice|csvreport|schedule`
    (needs the CCR gateway up), and record turns, wall time and whether it finished. CCR sends
    every request to its one configured model name whatever `--model` says, so to run a candidate
    through it, load the candidate under that name for the run
@@ -202,7 +202,7 @@ model out come first.
 | `ab.sh` | loads each config in turn, benches it, logs | one lever at a time | `scripts/ab.sh "<key>" "<key>\|<lms load flags>" 3` |
 | `find-builds.sh` | vendor + lmstudio-community repos with file sizes | before any download of a new model | `scripts/find-builds.sh Qwen4 [Qwen]` |
 | `make-long-context.sh` | builds a ~30K-token prompt from local docs with a planted fact | long-context speed and recall | `scripts/make-long-context.sh /tmp/long.md 120000 <docs...>` |
-| `real-task.sh` | one real bug fix in a fresh copy of `prompts/realtask-invoice/`, on stock Claude, the local model via CCR, or Claude Code straight at a server's `/v1/messages`; reports passed, tests untouched, turns, wall s (a failed run is recorded, not dropped) | the real-task step in section 6; checking a server works with Claude Code | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` / `BENCH_EFFORT=low scripts/real-task.sh direct <model> http://192.168.1.131:8089` |
+| `real-task.sh` | one real coding task in a fresh copy of `prompts/realtask-<task>/` (`REALTASK=invoice` one-file bug, the default; `csvreport` bugs across two files; `schedule` a missing function), on stock Claude, the local model via CCR, or Claude Code straight at a server's `/v1/messages`; reports passed, tests untouched, turns, wall s (a failed run is recorded, not dropped) | the real-task step in section 6; checking a server works with Claude Code | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` / `BENCH_EFFORT=low scripts/real-task.sh direct <model> http://192.168.1.131:8089` |
 | `compare-setup.sh` | one setup (server + model) measured the same way: writing speed, a ~40K-token prompt read fresh and again with a new question, four requests at once | comparing servers (LM Studio vs llama-server vs ...) or engines | `scripts/compare-setup.sh <base-url> <model> <label> <long-prompt.md>` |
 | `run-dir.sh` | makes one folder per run for saved answers, outside git: iCloud `CloudDesktop/data/tuning/<UTC time>-<label>/` (or `TUNING_DATA`); summaries in `bench-log.jsonl` name it as `out_dir` | the other scripts call it; source it to save answers from `bench.sh` | `BENCH_OUT="$(. scripts/run-dir.sh; tuning_run_dir <label>)" scripts/bench.sh …` |
 | `score-extraction.py` | scores saved kg-extract answers against `prompts/keys-rules.json` (the machine form of `keys.md`): facts found, made-up facts, bare JSON, ids; `--by-label` gives means per run | comparing quality across setups or models without scoring by eye; `--test` checks the scorer | `scripts/score-extraction.py "$TUNING_DATA"/*/*.json --by-label` |
