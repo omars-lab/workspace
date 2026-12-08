@@ -116,8 +116,8 @@ decision where it lives:
 Use when a new family lands (Qwen4, the next Gemma, ...). The cheap checks that can rule the
 model out come first.
 
-1. **Find the real builds, not look-alikes.** Only the vendor's own Hugging Face org and
-   `lmstudio-community` (LM Studio's own team) count; random "Qwen4-27B" repos are often fakes.
+1. **Find the real builds, not look-alikes.** Only the vendor's own Hugging Face org,
+   `lmstudio-community` (LM Studio's own team) and `ggml-org` (llama.cpp's own team) count; random "Qwen4-27B" repos are often fakes.
    `scripts/find-builds.sh <name>` lists both orgs' repos with the size of every file.
 2. **Size the fit from the real file sizes**, not params × bits: new architectures carry extra
    tables (Qwen4-35B-A3B has a ~20B n-gram embedding table, so its Q4_K_M is 36 GB, not ~20).
@@ -137,6 +137,11 @@ model out come first.
    and stop the server (`pkill -f "llama-server.*--port 8089"`, check it is gone) before the
    kept model reloads. Measure it with `compare-setup.sh`; design and results in
    `automation-hub/docs/local-model-serving-design.md`.
+   **When the vendor updates the MTP layer** (Qwen4, Dec 7), the GGUF repos re-convert at
+   different speeds: check each repo's commits (`https://huggingface.co/api/models/<repo>/commits/main`)
+   and the file hash, not the file name. ggml-org ships MTP as a separate file
+   (`mtp-<model>-Q8_0.gguf`), loaded with `-md <file> --spec-type draft-mtp`; the draft acceptance
+   in the server log says if it is the good one (Qwen4: 0.69 old → 0.96–0.99 updated, 74 → 147 tok/s).
 4. **Re-bench the current model the same day** (engines drift between months), then the new
    one, one lever at a time with `ab.sh`: GGUF vs MLX → quant (Q4 / Q6 / MLX 4/6-bit) → MTP
    (re-test per model and engine; it now pays on llama.cpp too) → context and parallel. Check that
@@ -165,7 +170,11 @@ model out come first.
    every request to its one configured model name whatever `--model` says, so to run a candidate
    through it, load the candidate under that name for the run
    (`lms load <candidate> --identifier qwen3.6-35b-a3b-mtp`; `lms ps` shows which file backs it)
-   instead of editing the router's config, and unload it before the kept model comes back. Which Claude tier to compare against: the one the
+   instead of editing the router's config, and unload it before the kept model comes back.
+   For a candidate on llama-server, the same trick: `lms unload --all; lms server stop`, start
+   llama-server on `--port 1234 --alias qwen3.6-35b-a3b-mtp`, and afterwards
+   `lms server start --port 1234 --bind 0.0.0.0` before running `warm-model.sh` (the embedder is
+   down for the window). Which Claude tier to compare against: the one the
    vendor's own announcement and the independent boards (section 4) put it next to; write down
    which boards said so, with dates.
 6. **Switch only with the record in hand** (section 5). The switch is the model's row in

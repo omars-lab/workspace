@@ -1,0 +1,23 @@
+{
+ "model": "qwen3.6",
+ "label": "serving-Cplus-rerun3",
+ "prompt_file": "/var/folders/p8/m32wy1nn5ll6n57cl4ssvbzw0000gn/T/tmp.CJqalEgp99/variant.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.763,
+  "prefill_tps": 53148.6,
+  "decode_tps": 53.4,
+  "prompt_tokens": 40576,
+  "completion_tokens": 2,
+  "reasoning_tokens": null,
+  "wall_s": 0.801,
+  "finish_reason": "stop",
+  "run": 1,
+  "cold": false
+ },
+ "content": "Wednesday",
+ "reasoning": "",
+ "tool_calls": []
+}

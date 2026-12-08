@@ -1,0 +1,23 @@
+{
+ "model": "qwen4",
+ "label": "serving-E0-ggml-qwen4",
+ "prompt_file": "/private/tmp/claude-501/s/538417428328/scratchpad/long-context.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 30.181,
+  "prefill_tps": 1346.3,
+  "decode_tps": 69.1,
+  "prompt_tokens": 40632,
+  "completion_tokens": 22,
+  "reasoning_tokens": null,
+  "wall_s": 30.499,
+  "finish_reason": "stop",
+  "run": 1,
+  "cold": false
+ },
+ "content": "The spare key to the server cupboard is in drawer 7, and the cupboard is cleaned every Wednesday.",
+ "reasoning": "",
+ "tool_calls": []
+}

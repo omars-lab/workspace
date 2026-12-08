@@ -1,0 +1,23 @@
+{
+ "model": "qwen4-ggml-1207 (served under the router name qwen3.6-35b-a3b-mtp)",
+ "label": "qwen4-ggml-1207-mtp-llama",
+ "prompt_file": "/Users/omareid/Workspace/git/workspace-lmstudio/.claude/skills/lmstudio-tuning/prompts/kg-extract-3.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.306,
+  "prefill_tps": 732.6,
+  "decode_tps": 146.9,
+  "prompt_tokens": 224,
+  "completion_tokens": 642,
+  "reasoning_tokens": null,
+  "wall_s": 4.676,
+  "finish_reason": "stop",
+  "run": 2,
+  "cold": false
+ },
+ "content": "```json\n{\n  \"entities\": [\n    {\"id\": \"e1\", \"type\": \"Org\", \"name\": \"Brightwater Food Co-op\"},\n    {\"id\": \"e2\", \"type\": \"Place\", \"name\": \"Ashford\"},\n    {\"id\": \"e3\", \"type\": \"Product\", \"name\": \"Fernleaf\"},\n    {\"id\": \"e4\", \"type\": \"Person\", \"name\": \"Dana Okafor\"},\n    {\"id\": \"e5\", \"type\": \"Person\", \"name\": \"Lee Brandt\"},\n    {\"id\": \"e6\", \"type\": \"Org\", \"name\": \"Ashford Market\"},\n    {\"id\": \"e7\", \"type\": \"Org\", \"name\": \"Pantry Link\"},\n    {\"id\": \"e8\", \"type\": \"Event\", \"name\": \"Harvest Fair dispute\"},\n    {\"id\": \"e9\", \"type\": \"Org\", \"name\": \"city council\"}\n  ],\n  \"relations\": [\n    {\"from\": \"e1\", \"to\": \"e2\", \"type\": \"located_in\", \"evidence\": \"The Brightwater Food Co-op in Ashford\"},\n    {\"from\": \"e1\", \"to\": \"e3\", \"type\": \"uses\", \"evidence\": \"runs on Fernleaf, an inventory app\"},\n    {\"from\": \"e4\", \"to\": \"e3\", \"type\": \"related_to\", \"evidence\": \"an inventory app built by two members, Dana Okafor and Lee Brandt\"},\n    {\"from\": \"e5\", \"to\": \"e3\", \"type\": \"related_to\", \"evidence\": \"an inventory app built by two members, Dana Okafor and Lee Brandt\"},\n    {\"from\": \"e4\", \"to\": \"e9\", \"type\": \"works_at\", \"evidence\": \"When Okafor moved to the city council\"},\n    {\"from\": \"e5\", \"to\": \"e3\", \"type\": \"related_to\", \"evidence\": \"Brandt kept maintaining it alone\"},\n    {\"from\": \"e1\", \"to\": \"e6\", \"type\": \"competes_with\", \"evidence\": \"The co-op's rival, Ashford Market\"},\n    {\"from\": \"e6\", \"to\": \"e7\", \"type\": \"uses\", \"evidence\": \"Ashford Market, buys its stock through the regional Pantry Link network\"},\n    {\"from\": \"e1\", \"to\": \"e7\", \"type\": \"related_to\", \"evidence\": \"the co-op left in 2024 after the Harvest Fair dispute\"},\n    {\"from\": \"e1\", \"to\": \"e8\", \"type\": \"related_to\", \"evidence\": \"the co-op left in 2024 after the Harvest Fair dispute\"}\n  ]\n}\n```",
+ "reasoning": "",
+ "tool_calls": []
+}
