@@ -175,7 +175,9 @@ model out come first.
    llama-server on `--port 1234 --alias qwen3.6-35b-a3b-mtp`, and afterwards
    `lms server start --port 1234 --bind 0.0.0.0` before running `warm-model.sh` (the embedder is
    down for the window). For an MLX candidate, oMLX does the same job: install from source
-   (`git clone --branch <tag> https://github.com/jundot/omlx`, `uv venv -p 3.12`, `uv pip install -e .`),
+   (`git clone --branch <tag> https://github.com/jundot/omlx`, `uv venv -p 3.12`, `make install`
+   with full Xcode, or the `.dmg`; a plain `pip install -e .` skips the native kernels, check with
+   `python -c "from omlx.custom_kernels import native_kernel_status; print(native_kernel_status())"`),
    put the model folder in a directory under the router's name (a symlink), and run
    `omlx serve --model-dir <dir> --host 0.0.0.0 --port 1234 --api-key <the router's key> --memory-guard-gb 60 --headless`.
    It refuses network clients without a key; `bench.sh`/`compare-setup.sh`/`real-task.sh` send
@@ -204,10 +206,12 @@ model out come first.
 
 ## Gotchas collected so far
 
-- **oMLX (0.8.5, Dec 2026):** default settings read prompts at ~1,100 tok/s on Qwen4, not the
-  ~2,100 a community benchmark on the same Mac reported (that one used an 8-bit KV cache and
-  TurboQuant). It is the one server tested where Claude Code reaches Qwen4 directly with
-  thinking off. Stop it as `omlx-server` (see section 6, step 5).
+- **oMLX (0.8.5, Dec 2026):** a source install without the native kernels read prompts at
+  ~1,100 tok/s on Qwen4, not the ~2,100 a community benchmark on the same Mac reported. Test
+  with the kernels before judging it. It is the one server tested where Claude Code reaches
+  Qwen4 directly (thinking off there not yet verified). It saves CLI flags to
+  `~/.omlx/settings.json` (port, host) and keeps an SSD cache in `~/.omlx/cache` (13 GB after
+  one window). Stop it as `omlx-server` (section 6, step 5).
 
 - **Qwen4 (2026-12-07, engine 2.86.1):** `reasoning_effort: "none"` turns thinking off; the
   model's own word `"off"` gets HTTP 400 from LM Studio. MTP *does* pay here (+36% decode),
