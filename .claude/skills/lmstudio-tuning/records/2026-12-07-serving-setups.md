@@ -51,3 +51,22 @@ Thinking off works for both `none` and `off` on the chat endpoint. Claude Code w
 through the router; thinking off on the direct path is not verified.
 Peak wired 43.6 GiB. The stop step missed the server (it runs as `omlx-server`), see the design
 doc in automation-hub and `docs/issues/omlx-window-restore.md` there.
+
+## oMLX window 2 (2026-12-08 15:01–15:09): with the native kernels
+
+Prebuilt `omlx-0.8.5-cp312` package (`~/opt/omlx/v0.8.5-wheel`), all five kernels available.
+Labels `serving-H-omlx-wheel-{K,K8,K8M}-qwen4-mlx4bit-run*` (K = defaults, K8 = Affine8 KV cache,
+K8M = + MTP); answers in iCloud `tuning/2026-12-08T150*Z-serving-H-*` and
+`tuning/2026-12-08T150620Z-qwen4-mlx4bit-omlx-wheel-K8M-extract/`.
+
+| Setting | Writing (tok/s) | Per answer | 40K prompt, fresh | Re-read | Four at once |
+|---|---|---|---|---|---|
+| K (2 runs) | 160.6–163.9 | 4.26 s | **18.9–19.7 s** | 0.39–2.18 s | 9.1–9.8 s |
+| K8 (1 run) | 161.7 | 4.36 s | 19.0 s | 0.54 s | 9.1 s |
+| K8M (2 runs) | 159.7–164.4 | 4.21–4.35 s | 19.0 s | 0.61–0.73 s | 8.7–10.6 s |
+
+Thinking check on `/v1/messages` (Claude Code's shape): effort "medium" alone, with
+`thinking: adaptive`, and with `thinking: enabled` all returned a thinking block (14, 61, 103
+chars). Bug fix: direct passed, 9 turns, 43 s; via the router passed, 11 turns, 52 s.
+Extraction (K8M, run 1 each): about 2/2/2, 3/2/3, 2/2/2, 2/2/3, the same as window 1.
+Peak wired 38.0 GiB; hand-back clean (port free, LM Studio up, 50.2 GiB with both models).

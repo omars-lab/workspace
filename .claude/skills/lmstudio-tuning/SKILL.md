@@ -175,9 +175,12 @@ model out come first.
    llama-server on `--port 1234 --alias qwen3.6-35b-a3b-mtp`, and afterwards
    `lms server start --port 1234 --bind 0.0.0.0` before running `warm-model.sh` (the embedder is
    down for the window). For an MLX candidate, oMLX does the same job: install from source
-   (`git clone --branch <tag> https://github.com/jundot/omlx`, `uv venv -p 3.12`, `make install`
-   with full Xcode, or the `.dmg`; a plain `pip install -e .` skips the native kernels, check with
-   `python -c "from omlx.custom_kernels import native_kernel_status; print(native_kernel_status())"`),
+   from the release's prebuilt package, which carries the native kernels (`uv venv -p 3.12`, then
+   `uv pip install omlx-<tag>-cp312-cp312-macosx_15_0_universal2.whl` from
+   github.com/jundot/omlx/releases; a source `pip install -e .` skips the kernels and halves
+   prompt-reading speed). Check: `python -c "from omlx.custom_kernels import native_kernel_status; print(native_kernel_status())"`
+   (all five `available: True`). Per-model settings (KV cache format `turboquant_kv_*`,
+   `mtp_enabled`) live in `~/.omlx/model_settings.json`, read at start;
    put the model folder in a directory under the router's name (a symlink), and run
    `omlx serve --model-dir <dir> --host 0.0.0.0 --port 1234 --api-key <the router's key> --memory-guard-gb 60 --headless`.
    It refuses network clients without a key; `bench.sh`/`compare-setup.sh`/`real-task.sh` send
@@ -207,10 +210,11 @@ model out come first.
 
 ## Gotchas collected so far
 
-- **oMLX (0.8.5, Dec 2026):** a source install without the native kernels read prompts at
-  ~1,100 tok/s on Qwen4, not the ~2,100 a community benchmark on the same Mac reported. Test
-  with the kernels before judging it. It is the one server tested where Claude Code reaches
-  Qwen4 directly (thinking off there not yet verified). It saves CLI flags to
+- **oMLX (0.8.5, Dec 2026):** with its native kernels (prebuilt package) Qwen4 reads prompts at
+  ~2,100 tok/s, twice LM Studio and llama-server; without them (source install) ~1,100. Its
+  8-bit KV cache and MTP made no measurable difference. Claude Code connected directly gets
+  Qwen4 with thinking **on** (oMLX honours the effort field); go through the router to turn it
+  off. It saves CLI flags to
   `~/.omlx/settings.json` (port, host) and keeps an SSD cache in `~/.omlx/cache` (13 GB after
   one window). Stop it as `omlx-server` (section 6, step 5).
 
