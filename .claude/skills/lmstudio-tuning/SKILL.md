@@ -170,7 +170,11 @@ model out come first.
    every request to its one configured model name whatever `--model` says, so to run a candidate
    through it, load the candidate under that name for the run
    (`lms load <candidate> --identifier qwen3.6-35b-a3b-mtp`; `lms ps` shows which file backs it)
-   instead of editing the router's config, and unload it before the kept model comes back. Which Claude tier to compare against: the one the
+   instead of editing the router's config, and unload it before the kept model comes back.
+   For a candidate on llama-server, the same trick: `lms unload --all; lms server stop`, start
+   llama-server on `--port 1234 --alias qwen3.6-35b-a3b-mtp`, and afterwards
+   `lms server start --port 1234 --bind 0.0.0.0` before running `warm-model.sh` (the embedder is
+   down for the window). Which Claude tier to compare against: the one the
    vendor's own announcement and the independent boards (section 4) put it next to; write down
    which boards said so, with dates.
 6. **Switch only with the record in hand** (section 5). The switch is the model's row in
