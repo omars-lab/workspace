@@ -174,7 +174,15 @@ model out come first.
    For a candidate on llama-server, the same trick: `lms unload --all; lms server stop`, start
    llama-server on `--port 1234 --alias qwen3.6-35b-a3b-mtp`, and afterwards
    `lms server start --port 1234 --bind 0.0.0.0` before running `warm-model.sh` (the embedder is
-   down for the window). Which Claude tier to compare against: the one the
+   down for the window). For an MLX candidate, oMLX does the same job: install from source
+   (`git clone --branch <tag> https://github.com/jundot/omlx`, `uv venv -p 3.12`, `uv pip install -e .`),
+   put the model folder in a directory under the router's name (a symlink), and run
+   `omlx serve --model-dir <dir> --host 0.0.0.0 --port 1234 --api-key <the router's key> --memory-guard-gb 60 --headless`.
+   It refuses network clients without a key; `bench.sh`/`compare-setup.sh`/`real-task.sh` send
+   `BENCH_API_KEY`. **The server runs as `omlx-server`, not `omlx serve`:** stop it by that name
+   (`pkill -f omlx-server`) and check port 1234 is free (`lsof -iTCP:1234 -sTCP:LISTEN`)
+   before `lms server start`, or LM Studio fails to bind and the warm job loads its models next
+   to the still-running MLX copy (Dec 7: 80 GiB wired, swap). Which Claude tier to compare against: the one the
    vendor's own announcement and the independent boards (section 4) put it next to; write down
    which boards said so, with dates.
 6. **Switch only with the record in hand** (section 5). The switch is the model's row in
@@ -195,6 +203,11 @@ model out come first.
 | `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
 
 ## Gotchas collected so far
+
+- **oMLX (0.8.5, Dec 2026):** default settings read prompts at ~1,100 tok/s on Qwen4, not the
+  ~2,100 a community benchmark on the same Mac reported (that one used an 8-bit KV cache and
+  TurboQuant). It is the one server tested where Claude Code reaches Qwen4 directly with
+  thinking off. Stop it as `omlx-server` (see section 6, step 5).
 
 - **Qwen4 (2026-12-07, engine 2.86.1):** `reasoning_effort: "none"` turns thinking off; the
   model's own word `"off"` gets HTTP 400 from LM Studio. MTP *does* pay here (+36% decode),

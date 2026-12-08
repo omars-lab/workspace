@@ -8,6 +8,7 @@
 #   LMS_URL=http://192.168.1.131:1234  (default)
 #   BENCH_LABEL=gguf-fa-on-kvq8        (free text stored with the result)
 #   BENCH_EXTRA='{"reasoning_effort":"none"}'  (JSON merged into every request body: per-request levers)
+#   BENCH_API_KEY=<key>               (sent as "Authorization: Bearer <key>"; servers like oMLX refuse network requests without one)
 #   BENCH_OUT=records/out              (dir; when set, each run's content/reasoning/tool_calls is saved as JSON for quality scoring)
 #   BENCH_NOCACHE=1                    (prepend a per-run nonce: measures true prefill instead of prompt-cache reuse;
 #                                       default keeps the prompt identical, which is what an agent loop sees)
@@ -45,7 +46,7 @@ def one():
             "max_tokens": maxtok, "temperature": 0, "stream": True,
             "stream_options": {"include_usage": True}}
     req = urllib.request.Request(url + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json", **({"Authorization": "Bearer " + os.environ["BENCH_API_KEY"]} if os.environ.get("BENCH_API_KEY") else {})})
     t0 = time.time(); first = None; n = 0; usage = None
     content, reasoning, tool_calls, finish = [], [], {}, None
     with urllib.request.urlopen(req, timeout=900) as r:

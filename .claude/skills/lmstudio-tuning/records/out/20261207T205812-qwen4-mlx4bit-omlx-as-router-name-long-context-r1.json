@@ -1,0 +1,23 @@
+{
+ "model": "qwen4-mlx4bit on oMLX 0.8.5 (served under the router name qwen3.6-35b-a3b-mtp)",
+ "label": "serving-G-omlx-0.8.5-qwen4-mlx4bit-run2",
+ "prompt_file": "/private/tmp/claude-501/s/538417428328/scratchpad/long-context.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.516,
+  "prefill_tps": 78632.1,
+  "decode_tps": 188.5,
+  "prompt_tokens": 40596,
+  "completion_tokens": 21,
+  "reasoning_tokens": 0,
+  "wall_s": 0.628,
+  "finish_reason": "stop",
+  "run": 1,
+  "cold": false
+ },
+ "content": "The spare key to the server cupboard is in drawer 7, and the cupboard is cleaned every Wednesday.",
+ "reasoning": "",
+ "tool_calls": []
+}

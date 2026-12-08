@@ -1,0 +1,23 @@
+{
+ "model": "qwen4-mlx4bit on oMLX 0.8.5 (served under the router name qwen3.6-35b-a3b-mtp)",
+ "label": "serving-G-omlx-0.8.5-qwen4-mlx4bit-run3",
+ "prompt_file": "/var/folders/p8/m32wy1nn5ll6n57cl4ssvbzw0000gn/T/tmp.6tBZxkwlPO/variant.md",
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "metrics": {
+  "ttft_s": 0.377,
+  "prefill_tps": 107731.9,
+  "decode_tps": 109.2,
+  "prompt_tokens": 40588,
+  "completion_tokens": 3,
+  "reasoning_tokens": 0,
+  "wall_s": 0.404,
+  "finish_reason": "stop",
+  "run": 1,
+  "cold": false
+ },
+ "content": "**Wednesday**",
+ "reasoning": "",
+ "tool_calls": []
+}

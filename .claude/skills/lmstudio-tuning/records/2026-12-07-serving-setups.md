@@ -14,7 +14,8 @@ files, `-c 131072 -np 4 --kv-unified -ngl 999 -fa on --reasoning off`. Measured 
 | **D** llama-server + Qwen4 | 77 | **30.9 s** | **0.53 s** | 18.0 s (~3,020) | **fails direct**: see below |
 | **D+** llama-server + Qwen4 + MTP (old file) | 112 | 33.3 s | 0.59 s | 16.1 s (~2,950) | not run (same failure) |
 | **E0** llama-server + Qwen4, ggml-org's Dec 7 build, no MTP | 74 | 30.2 s | 0.72 s | 18.7 s (3,153) | not run (same failure as D) |
-| **E** llama-server + Qwen4, ggml-org's Dec 7 build + its updated MTP file (Q8_0) | **147** | 32.7 s | 0.84 s | 12.2 s (3,153) | not run (same failure as D) |
+| **E** llama-server + Qwen4, ggml-org's Dec 7 build + its updated MTP file (Q8_0) | **147** | 32.7 s | 0.84 s | 12.2 s (3,153) | direct fails; via the router: passed, 46 s and 40 s |
+| **G** oMLX 0.8.5 + Qwen4 MLX 4-bit (mlx-community), 3 runs | 163 (4.2–4.5 s per answer) | 36.0–37.1 s | 0.38–2.35 s | **9.0–9.7 s (2,571–2,754)** | **direct: passed, 7 turns, 33 s**; via the router: 34 s and 53 s |
 
 **Fastest: a tie, settled in a second window (20:00–20:08) — no reason to switch.** C+ ran three
 more times with answers saved. It writes faster per token (172–175 against A's 155–162), but its
@@ -35,3 +36,16 @@ It still can't be reached by Claude Code directly on llama-server (the template 
 
 **Recommendation:** stay on LM Studio day to day (C+ ties A on seconds per answer, long prompts
 the same); use llama-server in upgrade windows when LM Studio's engine lags. Omar decides.
+
+## oMLX window (20:55–21:02)
+
+oMLX 0.8.5 from source (`~/opt/omlx/v0.8.5`, Python 3.12 venv via uv), model
+`~/opt/models/mlx/Qwen4-35B-A3B-4bit` (mlx-community, 30 GB). Served on :1234 under the router's
+name with `--api-key` (the router's key) and `--memory-guard-gb 60`. Labels in `bench-log.jsonl`:
+`serving-G-omlx-0.8.5-qwen4-mlx4bit-run1..3`, `qwen4-mlx4bit-omlx*`; answers in `out/` as
+`*-qwen4-mlx4bit-omlx-as-router-name-*`.
+
+Prompt reading did not match the community's ~2,100 tok/s (we got 1,100–1,130 with defaults).
+Thinking off works for both `none` and `off`. Claude Code works directly and through the router.
+Peak wired 43.6 GiB. The stop step missed the server (it runs as `omlx-server`), see the design
+doc in automation-hub and `docs/issues/omlx-window-restore.md` there.
