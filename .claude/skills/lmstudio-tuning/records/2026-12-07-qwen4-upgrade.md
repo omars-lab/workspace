@@ -167,7 +167,37 @@ So thinking removes Qwen3.6's wrong and made-up edges and its format slips, whic
 errors; what remains is missed edges. It does not reach Haiku/Sonnet (3/3/3), and it costs ~8×
 the time. For the knowledge pipeline this means: if wrong edges matter more than speed, thinking
 on is a per-request change worth trying before any model switch. Qwen4 with thinking off scored
-2/2/3 on kg-extract at 8–11 s, between these two; run the trap texts on it in the next window.
+2/2/3 on kg-extract at 8–11 s, between these two; the second window below ran the trap texts on it.
+
+## Second Qwen4 window (18:38–18:45, Omar's go): trap texts, thinking on, the real task
+
+Same setup as the first window (engine 2.86.1 for the window, Q4_K_M, `-c 131072 --parallel 4`,
+no MTP, warm job paused), then everything put back (2.83.0, qwen3.6 via `warm-model.sh`, warm job
+bootstrapped, server on `*:1234`). Scored against `prompts/keys.md` with `scripts/list-relations.sh`.
+
+| prompt | Qwen4 thinking off (3 runs, 9–12 s) | Qwen4 thinking on (1 run, 24–41 s) |
+|---|---|---|
+| kg-extract | 2/2/2 — Summit put in Stockholm in 2 of 3 (a must-not); competes edge missing in 1 | 3/3/3 |
+| kg-extract-2 | 2/2/3 — denial trap avoided every run; Vela or Porto missing in 1 of 3 | 3/2/3 |
+| kg-extract-3 | 2/2/3 — past-state trap avoided (no `uses` Pantry Link), but an undated `related_to` Pantry Link link every run | 3/3/3, same undated link |
+| kg-extract-4 | 1/2/2 — never `competes_with` (Aurora–Voltwise only `related_to`); a reversed GridHarbor edge in 1 of 3; vendor trap avoided | 2/3/3 — no Denmark, GridHarbor only `related_to` |
+| agent-read-first | 3/2 — reads the file first every run, but 2 of 3 as `run("cat -n …")` in a code fence instead of `read_file` | — |
+
+Format point lost with thinking off: every answer came wrapped in a code fence.
+
+Real task (`scripts/real-task.sh studio`, Qwen4 loaded under the router's model name
+`qwen3.6-35b-a3b-mtp` for the run, because CCR routes every request to that name): **passed,
+tests untouched, 12 turns, 65 s** — against Qwen3.6's 7 turns / 29–32 s and Haiku's 7–9 / 21 s.
+The Studio log shows the requests streaming under that name while `lms ps` showed it backed by
+`qwen4-35b-a3b`.
+
+What it adds up to:
+- Thinking off, Qwen4 is a small step up from Qwen3.6 thinking off (fewer made-up and reversed
+  edges, traps mostly avoided) at ~2.5× the time per answer.
+- Thinking on, Qwen4 is the best local result: 3/3/3 on three of four texts at 24–41 s, about the
+  same time as Qwen3.6 thinking on (31–40 s), which still missed edges. Still short of Haiku and
+  Sonnet (3/3/3 everywhere at 4–12 s).
+- On the agent task Qwen4 is clearly worse than Qwen3.6: nearly twice the turns and twice the time.
 
 ## Decision
 Recommended: stay on qwen3.6-35b-a3b-mtp (Omar decides). Qwen4 fixes most of the extraction
@@ -175,6 +205,12 @@ errors, but writes ~1.5× slower even with MTP and, on this one extraction promp
 below stock Haiku and Sonnet. It misses the checker's suggested bar (wall time within 15% of
 today's) by a wide margin. Two prompts are a thin sample; the quality
 gain is real but not enough on its own.
+
+After the second window (18:45): the agent-session answer is firmer, stay on Qwen3.6 (Qwen4
+took 12 turns / 65 s on the real task against 7 / ~30 s). For extraction batches, Qwen4 with
+thinking on is the best local option measured (3/3/3 on three of four texts, ~25–40 s each); it
+would run as a separate on-demand job with Qwen3.6 unloaded, since both do not fit beside the
+embedder under the 72 GiB limit. Whether that beats sending extraction to Haiku is Omar's call.
 
 Worth a second look when: an LM Studio engine built on llama.cpp after Dec 7 ships (Metal and
 MTP fixes, and Qwen's updated MTP head, which needs a re-download); or for the extraction batch
