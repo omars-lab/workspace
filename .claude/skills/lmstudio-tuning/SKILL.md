@@ -151,7 +151,11 @@ model out come first.
    Score both answers on the same 0–3 rubric. Compare **quality** and **wall seconds per
    answer**; tok/s over a network API is not comparable to local decode. Then run one real task
    both ways with `scripts/real-task.sh claude sonnet` and `scripts/real-task.sh studio <key>`
-   (needs the CCR gateway up), and record turns, wall time and whether it finished. Which Claude tier to compare against: the one the
+   (needs the CCR gateway up), and record turns, wall time and whether it finished. CCR sends
+   every request to its one configured model name whatever `--model` says, so to run a candidate
+   through it, load the candidate under that name for the run
+   (`lms load <candidate> --identifier qwen3.6-35b-a3b-mtp`; `lms ps` shows which file backs it)
+   instead of editing the router's config, and unload it before the kept model comes back. Which Claude tier to compare against: the one the
    vendor's own announcement and the independent boards (section 4) put it next to; write down
    which boards said so, with dates.
 6. **Switch only with the record in hand** (section 5). The switch is the model's row in
