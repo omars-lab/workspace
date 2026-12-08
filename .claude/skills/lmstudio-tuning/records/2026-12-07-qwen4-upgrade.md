@@ -40,7 +40,7 @@ strips it and takes `BENCH_EFFORT`. Output tokens include Claude's thinking; the
 with thinking off, so wall time is "as each is used", not like for like.
 
 Claude's wall time includes the network and Claude Code's own system prompt; it is "Claude as
-shipped", not a raw API call. Answers saved under `records/out/*claude_*` for scoring.
+shipped", not a raw API call. Answers saved in iCloud `tuning/*-claude-ootb/` for scoring.
 
 ## Configs to test in the swap window (one lever at a time)
 | id | model | engine/quant | load flags | notes |

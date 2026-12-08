@@ -174,7 +174,17 @@ model out come first.
    For a candidate on llama-server, the same trick: `lms unload --all; lms server stop`, start
    llama-server on `--port 1234 --alias qwen3.6-35b-a3b-mtp`, and afterwards
    `lms server start --port 1234 --bind 0.0.0.0` before running `warm-model.sh` (the embedder is
-   down for the window). Which Claude tier to compare against: the one the
+   down for the window). For an MLX candidate, oMLX does the same job: install from source
+   (`git clone --branch <tag> https://github.com/jundot/omlx`, `uv venv -p 3.12`, `make install`
+   with full Xcode, or the `.dmg`; a plain `pip install -e .` skips the native kernels, check with
+   `python -c "from omlx.custom_kernels import native_kernel_status; print(native_kernel_status())"`),
+   put the model folder in a directory under the router's name (a symlink), and run
+   `omlx serve --model-dir <dir> --host 0.0.0.0 --port 1234 --api-key <the router's key> --memory-guard-gb 60 --headless`.
+   It refuses network clients without a key; `bench.sh`/`compare-setup.sh`/`real-task.sh` send
+   `BENCH_API_KEY`. **The server runs as `omlx-server`, not `omlx serve`:** stop it by that name
+   (`pkill -f omlx-server`) and check port 1234 is free (`lsof -iTCP:1234 -sTCP:LISTEN`)
+   before `lms server start`, or LM Studio fails to bind and the warm job loads its models next
+   to the still-running MLX copy (Dec 7: 80 GiB wired, swap). Which Claude tier to compare against: the one the
    vendor's own announcement and the independent boards (section 4) put it next to; write down
    which boards said so, with dates.
 6. **Switch only with the record in hand** (section 5). The switch is the model's row in
@@ -191,10 +201,18 @@ model out come first.
 | `make-long-context.sh` | builds a ~30K-token prompt from local docs with a planted fact | long-context speed and recall | `scripts/make-long-context.sh /tmp/long.md 120000 <docs...>` |
 | `real-task.sh` | one real bug fix in a fresh copy of `prompts/realtask-invoice/`, on stock Claude, the local model via CCR, or Claude Code straight at a server's `/v1/messages`; reports passed, tests untouched, turns, wall s (a failed run is recorded, not dropped) | the real-task step in section 6; checking a server works with Claude Code | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` / `BENCH_EFFORT=low scripts/real-task.sh direct <model> http://192.168.1.131:8089` |
 | `compare-setup.sh` | one setup (server + model) measured the same way: writing speed, a ~40K-token prompt read fresh and again with a new question, four requests at once | comparing servers (LM Studio vs llama-server vs ...) or engines | `scripts/compare-setup.sh <base-url> <model> <label> <long-prompt.md>` |
-| `list-relations.sh` | prints each extraction answer's edges by name, flags code fences and names-not-ids | scoring extraction runs against `prompts/keys.md` | `scripts/list-relations.sh records/out/*-kg-extract-3-r*.json` |
+| `run-dir.sh` | makes one folder per run for saved answers, outside git: iCloud `CloudDesktop/data/tuning/<UTC time>-<label>/` (or `TUNING_DATA`); summaries in `bench-log.jsonl` name it as `out_dir` | the other scripts call it; source it to save answers from `bench.sh` | `BENCH_OUT="$(. scripts/run-dir.sh; tuning_run_dir <label>)" scripts/bench.sh …` |
+| `list-relations.sh` | prints each extraction answer's edges by name, flags code fences and names-not-ids | scoring extraction runs against `prompts/keys.md` | `scripts/list-relations.sh "$TUNING_DATA"/<run folder>/*-kg-extract-3-r*.json` |
 | `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
 
 ## Gotchas collected so far
+
+- **oMLX (0.8.5, Dec 2026):** a source install without the native kernels read prompts at
+  ~1,100 tok/s on Qwen4, not the ~2,100 a community benchmark on the same Mac reported. Test
+  with the kernels before judging it. It is the one server tested where Claude Code reaches
+  Qwen4 directly (thinking off there not yet verified). It saves CLI flags to
+  `~/.omlx/settings.json` (port, host) and keeps an SSD cache in `~/.omlx/cache` (13 GB after
+  one window). Stop it as `omlx-server` (section 6, step 5).
 
 - **Qwen4 (2026-12-07, engine 2.86.1):** `reasoning_effort: "none"` turns thinking off; the
   model's own word `"off"` gets HTTP 400 from LM Studio. MTP *does* pay here (+36% decode),

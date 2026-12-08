@@ -13,7 +13,8 @@
 #      after priming with the original -> seconds to first word when the start is reusable
 #   4. four at once: 4 fresh kg-extract requests started together -> total seconds AND total tokens
 #      (compare setups on seconds; tok/s alone rewards a server that writes longer answers)
-# Answers are saved to records/out (BENCH_OUT) so their length and thinking can be checked.
+# Answers are saved to one folder per run outside git (run-dir.sh: iCloud tuning/<UTC time>-<label>,
+# or BENCH_OUT), so their length and thinking can be checked; the COMPARE line names it as out_dir.
 # The long prompt is built by make-long-context.sh from local docs and is never committed.
 # Prints one COMPARE line and appends it to records/bench-log.jsonl.
 set -euo pipefail
@@ -21,7 +22,7 @@ BASE="${1:?base-url}"; MODEL="${2:?model}"; LABEL="${3:?label}"; LONG="${4:?long
 HERE="$(cd "$(dirname "$0")" && pwd)"; P="$HERE/../prompts"; LOG="$HERE/../records/bench-log.jsonl"
 [ -f "$LONG" ] || { echo "ev=error msg=\"no long prompt at $LONG; build it with make-long-context.sh\"" >&2; exit 2; }
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-export LMS_URL="$BASE" BENCH_LABEL="$LABEL" BENCH_EXTRA='{"reasoning_effort":"none"}' BENCH_OUT="${BENCH_OUT:-$HERE/../records/out}"
+export LMS_URL="$BASE" BENCH_LABEL="$LABEL" BENCH_EXTRA='{"reasoning_effort":"none"}' BENCH_OUT="${BENCH_OUT:-$(. "$HERE/run-dir.sh"; tuning_run_dir "$LABEL")}"
 grep -q "===== question =====" "$LONG" || { echo "ev=error msg=\"long prompt has no '===== question =====' line\"" >&2; exit 2; }
 sed '/===== question =====/q' "$LONG" > "$TMP/variant.md"
 printf '\nUsing only the documents above: which day of the week is the server cupboard cleaned? Answer in one word.\n' >> "$TMP/variant.md"
@@ -57,6 +58,6 @@ out = {"compare": label, "model": model, "base_url": base, "ts": datetime.dateti
        "long_prompt_tokens": s2["prompt_tokens"], "long_fresh_ttft_s": s2["median_ttft_s"],
        "long_fresh_prefill_tps": s2["median_prefill_tps"], "long_reuse_ttft_s": s3["median_ttft_s"],
        "four_at_once_tps": float(tps), "four_at_once_wall_s": float(wall), "four_at_once_n": int(n),
-       "four_at_once_tokens": int(toks)}
+       "four_at_once_tokens": int(toks), "out_dir": __import__("os").path.basename(__import__("os").environ.get("BENCH_OUT","").rstrip("/"))}
 print("COMPARE " + json.dumps(out)); open(log, "a").write(json.dumps(out) + "\n")
 PY

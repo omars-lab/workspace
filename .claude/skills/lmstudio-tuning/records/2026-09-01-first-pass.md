@@ -32,7 +32,7 @@ Thinking-off probe (`{"ok":true}` prompt, 35b-a3b): default 375 tok / 367 reason
 
 ## Quality
 Not scored yet — outputs were not captured (bench.sh v1 discards content). Next run: save
-`content`/`tool_calls` per run to `records/out/` and score B' vs C on the 0–3 rubric.
+`content`/`tool_calls` per run to a run folder (now in iCloud `tuning/`, see `scripts/run-dir.sh`) and score B' vs C on the 0–3 rubric.
 
 ## Decision
 - **Adopt**: turn thinking off for CCR agent traffic (`reasoning_effort:"none"`), otherwise a

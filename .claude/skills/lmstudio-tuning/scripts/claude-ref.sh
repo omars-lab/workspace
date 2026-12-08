@@ -6,7 +6,7 @@
 #
 #   scripts/claude-ref.sh <model-alias-or-id> [runs=3] [prompt-file]
 #   e.g. scripts/claude-ref.sh haiku 3 ../prompts/kg-extract.md
-#   BENCH_LABEL=claude-ootb   BENCH_OUT=records/out (default)
+#   BENCH_LABEL=claude-ootb   BENCH_OUT=<dir> (default: a new run folder from run-dir.sh, outside git)
 #   BENCH_EFFORT=low|medium|high|xhigh|max  (unset = Claude's own default; CLAUDE_EFFORT from the calling session is stripped)
 #
 # Uses your Claude subscription login through the claude CLI; no API key needed. The numbers are
@@ -18,7 +18,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -z "$PROMPT_FILE" ] && PROMPT_FILE="$HERE/../prompts/agent-turn.md"
 [ -f "$PROMPT_FILE" ] || { echo "ev=error msg=\"no prompt file: $PROMPT_FILE\"" >&2; exit 2; }
 command -v claude >/dev/null || { echo "ev=error msg=\"claude CLI not on PATH; install Claude Code\"" >&2; exit 2; }
-OUT="${BENCH_OUT:-$HERE/../records/out}"; LOG="$HERE/../records/bench-log.jsonl"
+OUT="${BENCH_OUT:-$(. "$HERE/run-dir.sh"; tuning_run_dir "${BENCH_LABEL:-claude-ootb}-$MODEL")}"; LOG="$HERE/../records/bench-log.jsonl"
 mkdir -p "$OUT"
 # Run from an empty folder so no project CLAUDE.md or settings are picked up.
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
@@ -57,7 +57,7 @@ med = lambda k: round(statistics.median([r[k] for r in res if r.get(k) is not No
 s = {"provider": "claude", "model": "claude:" + model, "effort": effort or "default", "stdin": "devnull", "model_used": res[-1]["model_used"], "label": label,
      "ts": datetime.datetime.now().isoformat(timespec="seconds"), "runs": runs, "prompt_file": os.path.basename(pf),
      "median_wall_s": med("wall_s"), "median_api_s": med("api_s"), "median_output_tokens": med("output_tokens"),
-     "total_cost_usd": round(sum(r["cost_usd"] or 0 for r in res), 4)}
+     "total_cost_usd": round(sum(r["cost_usd"] or 0 for r in res), 4), "out_dir": os.path.basename(outdir.rstrip("/"))}
 print("SUMMARY " + json.dumps(s))
 open(log, "a").write(json.dumps(s) + "\n")
 PY

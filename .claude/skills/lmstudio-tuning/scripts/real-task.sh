@@ -32,7 +32,7 @@ case "$MODE" in
   direct)
     [ -n "$BASE" ] || { echo "ev=error msg=\"direct needs a base URL as the third argument\"" >&2; exit 2; }
     curl -s -m 5 -o /dev/null "$BASE/v1/models" || { echo "ev=error msg=\"no server at $BASE\"" >&2; exit 2; }
-    (cd "$WORK" && env -u CLAUDE_EFFORT -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="$BASE" ANTHROPIC_AUTH_TOKEN=local \
+    (cd "$WORK" && env -u CLAUDE_EFFORT -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="$BASE" ANTHROPIC_AUTH_TOKEN="${BENCH_API_KEY:-local}" \
        ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" \
        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
        claude --safe-mode --model "$MODEL" ${BENCH_EFFORT:+--effort "$BENCH_EFFORT"} "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
