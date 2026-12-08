@@ -1,6 +1,6 @@
 ---
 name: claude-studio-launch
-description: Launch a Claude Code session wired to the local LM Studio model on mac-studio via CCR (Claude Code Router), ISOLATED into ~/.claude-studio/ so your global ~/.claude/ config is never touched. Use when you want an agentic coding session powered by your local M3 Ultra (qwen3.5-35b-a3b or qwen/qwen3-coder-30b) instead of Claude Pro. Contains the validated isolation fix and launch commands — tested end-to-end.
+description: Launch Claude Code on the local model with `claude-local` (checks the router and the Studio against current-setup.json, the decided setup, then launches) or `claude-studio`. Launch a Claude Code session wired to the local LM Studio model on mac-studio via CCR (Claude Code Router), ISOLATED into ~/.claude-studio/ so your global ~/.claude/ config is never touched. Use when you want an agentic coding session powered by your local M3 Ultra (qwen3.5-35b-a3b or qwen/qwen3-coder-30b) instead of Claude Pro. Contains the validated isolation fix and launch commands — tested end-to-end.
 ---
 
 # Launch an isolated Claude Code session via CCR → LM Studio on mac-studio
@@ -18,7 +18,29 @@ mutating your global `~/.claude/` config.**
 > model loaded, and CCR v3+ is installed under Node ≥22 on the laptop. Model *selection*
 > lives in `knowledge-manager:model-select`; this owns the *launch path*.
 
-## Quick launch
+## `claude-local`: launch on the decided setup (use this)
+
+```bash
+claude-local                 # check the setup, then start Claude Code on the local model
+claude-local -p "…"          # any claude flags pass through
+claude-local --check         # check only, no launch
+```
+
+`claude-local` runs the setup written in `current-setup.json` (next to this file): the server,
+model, port and load flags, and the router extras (`reasoning_effort: none`). Before launching it
+checks that the router's provider and default model match the file, that the Studio has that model
+loaded on that server, and that the router's gateway is up. On any mismatch it stops and prints
+the fix, so a session never runs on a stale or half-switched setup. It changes nothing itself.
+
+The file changes only when an `lmstudio-tuning` decision lands (that skill's section 5a), in the
+same PR as the decision's record. `claude-studio` below is the older launcher: it uses whatever
+model is resident, which is fine for trying a model by hand.
+
+| Script | What it does | When to use | Command |
+|---|---|---|---|
+| `scripts/claude-local.sh` | Checks router and Studio against `current-setup.json`, then launches Claude Code through the router | Every local session; `--check` after changing the setup | `claude-local [--check] [claude args]` (shell function in `functions-tools/claude-local.sh`) |
+
+## Quick launch with `claude-studio`
 
 ```bash
 claude-studio                       # auto-picks whatever model is resident on the Studio
