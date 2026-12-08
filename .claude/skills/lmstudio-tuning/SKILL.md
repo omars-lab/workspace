@@ -111,6 +111,48 @@ decision where it lives:
   LaunchAgent on the Studio: `automation-hub/scripts/lmstudio/warm-model.sh` (+ `install-warm-model.sh`).
   Current standard: `-c 131072 --parallel 4`, no TTL, checked every 15 min and at login.
 
+### 5a. Ship a changed setup to `claude-local`
+
+`claude-local` (a shell command; the script is `claude-studio-launch/scripts/claude-local.sh`)
+launches Claude Code on whatever `claude-studio-launch/current-setup.json` says, and refuses to
+start when the router or the Studio disagree with that file. So when a decision changes the
+everyday setup (server, model, port, load flags, router extras):
+
+1. Change the router (CCR SQLite provider, `Router.default`) and the Studio (the warm job, or the
+   new server's background job) first, as the decision's record says.
+2. Edit `current-setup.json` in the same PR as the record: the changed fields, `decided`,
+   `record` (the new record's path) and `blog_post` (step 5b). A server other than `lmstudio` or
+   `omlx` needs a check added to `claude-local.sh` in that PR, or the script stops loudly.
+3. Run `claude-local --check`; it must print `setup matches`. Then one real session:
+   `claude-local -p "Reply with exactly: local ok" --output-format json --no-session-persistence`.
+
+A decision that keeps today's setup changes nothing here; it still gets a record.
+
+### 5b. Write the round up as a blog post
+
+Every round of experiments that ends in a decision (switch or stay) gets a post on the blog
+(`omars-lab.github.io`, `bytesofpurpose-blog/docs/craft/generative-ai/my-genai-workflow/`), so
+the numbers reach readers and the next round starts from them. Model the post on
+`setting-up-a-local-model-rig.md`: the questions and the strategy for each, the experiments,
+the numbers, the configuration arrived at, how to repeat it, an appendix with the test texts.
+
+- **One post per round**, linked from the last one ("what changed since"), not an endless edit
+  of the first. A small follow-up (one more measurement) may update the existing post instead.
+- **Draft only:** `draft: true`, in a worktree on a `draft/<slug>` branch, opened as a draft PR.
+  Run the blog's checks (`make validate-structure`, `node scripts/validate-mermaid-render.mjs
+  <file>`) and open it through the hub's blog preview with page comments for Omar's review.
+- **Dogfood the setup steps:** before the post goes live, run its install and launch commands
+  word for word (the blog repo's "Dogfood what we publish" rule).
+- **Never quote the long-context prompt** (`make-long-context.sh` output): it is built from
+  Omar's own documents. The trap texts and tasks in `prompts/` are made up and fine to quote.
+  No LAN addresses or private repo names in the post.
+- **The social tip** is the engagement hub's job: message the `plan-genuine-engagement-hub`
+  session with the post's slug and its headline numbers; it drafts the LinkedIn tip.
+- Nothing publishes, merges or posts without Omar.
+- Put the post's slug in `current-setup.json`'s `blog_post` when the round changed the setup.
+
+Finding what to test next is the `local-model-discovery` skill; this skill tests it.
+
 ## 6. Upgrading to a new model generation (and how it stacks up against Claude)
 
 Use when a new family lands (Qwen4, the next Gemma, ...). The cheap checks that can rule the
