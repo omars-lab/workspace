@@ -219,6 +219,13 @@ against 37 s). The speed objection above is mostly gone, but only on llama-serve
 can't reach Qwen4 there directly (its chat template refuses Claude Code's effort field). Next: the
 router path on llama-server, then re-score extraction and the bug fix on this build.
 
+**Update 20:12 (through the router):** with llama-server holding port 1234 under the router's
+model name, the Dec 7 build passed the bug fix twice through `claude-studio`'s router (8 turns /
+46 s, 6 turns / 40 s; Qwen3.6: 7 / ~30 s) and scored 3/2/3, 3/2/3, 2/2/3, 2/2/3 on extraction with
+thinking off at ~5–6 s per answer — better than the Dec 3 file and than Qwen3.6 thinking on.
+Qwen4 is now a real candidate, but only on llama-server. Decision is Omar's;
+see `automation-hub/docs/local-model-serving-design.md`.
+
 Worth a second look when: an LM Studio engine built on llama.cpp after Dec 7 ships (Metal and
 MTP fixes, and Qwen's updated MTP head, which needs a re-download); or for the extraction batch
 only, where speed matters less than quality (run it as a separate, on-demand job, never next to
