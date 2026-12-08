@@ -207,7 +207,10 @@ coaster print-quality research: pinholes, a wide peg border, pegs too tight.)
 
 ## Changing instructions: test it, apply what's proven, ask about the rest
 
-A change to a CLAUDE.md, a skill or an agent's prompt is tested before it lands: the version with
+A change to a CLAUDE.md, a skill or an agent's prompt is tested before it lands. Asked to shorten,
+reword or tidy one, write the new version beside the old (CLAUDE.new.md, SKILL.new.md) and leave the
+original untouched until the test says so; if you can't run the test, say so and ask, rather than
+overwriting. The test compares the version with
 no file, the current one and the new one, on the same tests, tools and runs, every version
 running every test (`trim-manager:ab-test-instructions` is the method). What the tests prove
 (the new version keeps every test, or a rule Claude follows untold) is applied without asking;
