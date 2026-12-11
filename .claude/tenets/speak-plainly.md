@@ -10,7 +10,11 @@ someone who missed the last three sessions could act on it.
   - "the starforgesystems review from Oct 11", not "run 143";
   - "mark that finding as not an issue", not "triage seq 19".
 
-  A ledger id (`#471`) or a file path can sit alongside the explanation, but never replaces it.
+  A ledger id can follow the explanation in round brackets ("the gap where a renamed env file
+  skips the scan (#4)"), and a file path can sit alongside it; neither replaces it. That holds every time the item
+  comes up, even when it was explained a message ago: people don't remember what the numbers
+  mean, and a review's numbers change between runs. A question built on bare numbers is not one
+  the person can answer.
 - **One idea per sentence, the point first.** Lead with what happened or what you need, then
   give the detail.
 - **Options read like choices, not specs.** Each AskUserQuestion option says in plain words what
@@ -20,3 +24,8 @@ someone who missed the last three sessions could act on it.
 (Omar, 2026-10-12: "lots of jargon". This came after Omar had to ask what a question about sharing a
 store report meant, because it was written in internal shorthand. A 2026-09-21 rule said
 the same thing, but it sat inside a wiki-only section.)
+
+(Omar, 2026-12-11: "we need to add a tenant about never refrerencing taks by number, to simply
+expaling th taks every time"; "i don't remeer what all these nubmers mean". This came after a
+sign-off question listed review findings as "#3, #4, #7, #12, #13 and #14", and his answer
+named numbers from a different review run.)
