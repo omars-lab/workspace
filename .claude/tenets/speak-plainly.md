@@ -10,12 +10,11 @@ someone who missed the last three sessions could act on it.
   - "the starforgesystems review from Oct 11", not "run 143";
   - "mark that finding as not an issue", not "triage seq 19".
 
-  A ledger id (`#471`) or a file path can sit alongside the explanation, but never replaces it.
-- **Never refer to a task, finding or item by its number alone.** Say what it is, every time,
-  even when it was explained a message ago: "the gap where a renamed env file skips the scan",
-  not "#4". People don't remember what the numbers mean, and a review's numbers change between
-  runs. A number can follow the description in brackets, for the record; a question built on
-  bare numbers is not one the person can answer.
+  A ledger id or a file path can follow the explanation in round brackets ("the gap where a
+  renamed env file skips the scan (#4)"), but never replaces it. That holds every time the item
+  comes up, even when it was explained a message ago: people don't remember what the numbers
+  mean, and a review's numbers change between runs. A question built on bare numbers is not one
+  the person can answer.
 - **One idea per sentence, the point first.** Lead with what happened or what you need, then
   give the detail.
 - **Options read like choices, not specs.** Each AskUserQuestion option says in plain words what
