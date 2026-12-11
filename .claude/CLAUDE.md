@@ -61,7 +61,7 @@ a new disguise: he chose "stop chasing tricks", then asked "do we need a new ten
 this regards". The env-check scripts in four other repos were in round 6 and 7 with the same
 kind of finding.)
 
-- **Speak plainly.** In everything a person reads (replies, options, commit messages, PR titles and bodies, backlog lines), write so someone who missed the last three sessions could act: one idea per sentence, point first, no internal names ("the store owner's share page", not "the OV page"), and explain any unavoidable term once. Each option says what happens if picked, with pros and cons in plain words. Details: ~/.claude/tenets/speak-plainly.md
+- **Speak plainly.** In everything a person reads (replies, options, commit messages, PR titles and bodies, backlog lines), write so someone who missed the last three sessions could act: one idea per sentence, point first, no internal names ("the store owner's share page", not "the OV page"), never an item by its number alone (say what the finding or task is, every time), and explain any unavoidable term once. Each option says what happens if picked, with pros and cons in plain words. Details: ~/.claude/tenets/speak-plainly.md
 
 ## When to stop and ask
 
