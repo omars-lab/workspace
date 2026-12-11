@@ -51,6 +51,11 @@ check is for when it is built. Then:
 - **Prefer the standard tool to a hand-made parser.** A maintained scanner (gitleaks, the
   vendor's own setting) over regexes of our own that every review can find a gap in.
 
+- **Set the goals first; when they're met, stop.** Before building a check or feature, write
+  down what "good enough" means, look up what others use for the same job and settle on that
+  standard. Once the goals are met, it's done: a finding outside them is a backlog line, not
+  another round. Details: ~/.claude/tenets/set-goals-then-stop.md
+
 (Omar, 2026-12-07, after coffee-house#14's gist guard reached review round 16, each round finding
 a new disguise: he chose "stop chasing tricks", then asked "do we need a new tenant as well in
 this regards". The env-check scripts in four other repos were in round 6 and 7 with the same
