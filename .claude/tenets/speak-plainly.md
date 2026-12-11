@@ -10,8 +10,8 @@ someone who missed the last three sessions could act on it.
   - "the starforgesystems review from Oct 11", not "run 143";
   - "mark that finding as not an issue", not "triage seq 19".
 
-  A ledger id or a file path can follow the explanation in round brackets ("the gap where a
-  renamed env file skips the scan (#4)"), but never replaces it. That holds every time the item
+  A ledger id can follow the explanation in round brackets ("the gap where a renamed env file
+  skips the scan (#4)"), and a file path can sit alongside it; neither replaces it. That holds every time the item
   comes up, even when it was explained a message ago: people don't remember what the numbers
   mean, and a review's numbers change between runs. A question built on bare numbers is not one
   the person can answer.
