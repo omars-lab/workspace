@@ -13,6 +13,9 @@ folded: no
   before briefing researchers, and pass them in.
 - `run-shell` tmux bindings: `"#{session_path}"` in double quotes breaks on `"` or `$` in the folder
   name. `#{q;b:...}` is the only safe combined form. A named buffer with `save-buffer` needs no shell.
+- `development-manager:seek-approval` catalog: it has no step that merges a GitHub PR with
+  `gh pr merge`. Its `merge-branches` step needs a clean main checkout, and a live dotfiles checkout
+  never is one. A one-off script was written instead.
 
 ## Worth copying
 - Testing a tmux binding with a real key press, with no terminal: run a separate server
