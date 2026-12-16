@@ -438,3 +438,10 @@ print(d[0].get("identifier") or d[0].get("modelKey","") if d else "")' 2>/dev/nu
   ccr default-claude-code cli -- --model "$model" "${rest[@]}"
 }
 export AWS_PROFILE=daily
+
+# claude-da: toggle `claude` in this shell between normal Claude and DA Claude
+# (own key and config dir, ~/.claude-da). Defined only if the dataannotation repo is cloned.
+# Design: dataannotation repo, docs/designs/claude-da-mode.md
+if [ -f "$HOME/Workspace/git/dataannotation/bin/claude-da-mode" ]; then
+  claude-da() { source "$HOME/Workspace/git/dataannotation/bin/claude-da-mode" "$@"; }
+fi
