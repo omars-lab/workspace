@@ -7,7 +7,9 @@ Status: built and tested on 2026-12-16 (branch `tmux-scrollback-log`).
 One keyboard shortcut saves the current tmux pane's whole history to a log file:
 
 ```
-<folder the tmux session started in>/<that folder's name>-log.log
+<parent of the folder the tmux session started in>/<that folder's name>-log.log
+(beside the folder, not inside it; changed 2026-12-17 at Omar's request so the log is a sibling
+of the folder, like the DA session's log and start tarball)
 ```
 
 It replaces typing `C-b :` then `capture-pane -S -; save-buffer <folder>/<name>-log.log;
@@ -35,7 +37,7 @@ Preferences.
 ```
 Cmd+Shift+L in iTerm2  ──sends──>  C-b S  ──tmux runs──>
   capture-pane -J -S - -b scrollback-save          (whole history into a named buffer)
-  save-buffer  -b scrollback-save '#{session_path}/#{b:session_path}-log.log'
+  save-buffer  -b scrollback-save '#{d:session_path}/#{b:session_path}-log.log'
   delete-buffer -b scrollback-save
   display-message -d 3000 'Saved …'
 ```
