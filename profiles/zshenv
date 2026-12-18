@@ -30,5 +30,10 @@ __prompt_command() {
 }
 
 
-precmd_functions=(week_prompt)
+# week_prompt prints a one-line JSON status ({"now":...,"aws":...}) before each prompt.
+# A tool that records the terminal (a task recording, for example) sets PROMPT_JSON_LINE=0
+# to leave the line out of its recording. Every other shell keeps it.
+if [[ "${PROMPT_JSON_LINE:-1}" != "0" ]]; then
+  precmd_functions=(week_prompt)
+fi
 # precmd_functions=(__prompt_command)
