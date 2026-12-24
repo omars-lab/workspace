@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# real-task.sh — run one real agentic task (fix a bug until the tests pass) on stock Claude or on
+# the local model through CCR, in a fresh copy of prompts/realtask-<task>/, and report whether it
+# passed, whether the tests were left alone, turns, wall time and cost. SKILL.md section 6 step 5.
+#
+#   scripts/real-task.sh claude <haiku|sonnet|opus|fable>
+#   scripts/real-task.sh studio <lm-studio-model-key>      e.g. qwen3.6-35b-a3b-mtp
+#   scripts/real-task.sh direct <model> <base-url>         e.g. qwen4 http://192.168.1.131:8089
+#
+# studio needs the CCR gateway up (`ccr start --no-open` under Node 22) and the model loaded.
+# direct points Claude Code (safe mode) straight at a server that speaks Claude's own API
+# (/v1/messages: llama-server, LM Studio 0.4+), no router; every model tier maps to <model>.
+# Env vars only: nothing in ~/.claude is touched. BENCH_EFFORT=low|high sets Claude Code's effort:
+# Qwen4's chat template on llama-server refuses Claude Code's default "medium" with a 400.
+# REALTASK=invoice|csvreport|schedule picks the task (default invoice): invoice = one-file bug,
+# csvreport = bugs across two files, schedule = add a missing function. Each has one tests/test_*.py.
+# Appends one JSON line to records/bench-log.jsonl.
+set -euo pipefail
+MODE="${1:?claude|studio|direct}"; MODEL="${2:?model}"; BASE="${3:-}"
+HERE="$(cd "$(dirname "$0")" && pwd)"; TASK="realtask-${REALTASK:-invoice}"; SRC="$HERE/../prompts/$TASK"
+[ -d "$SRC" ] || { echo "ev=error msg=\"no task folder $SRC; REALTASK must be invoice, csvreport or schedule\"" >&2; exit 2; }
+TEST="$(cd "$SRC" && ls tests/test_*.py)"
+[ "$(echo "$TEST" | wc -l | tr -d " ")" = 1 ] || { echo "ev=error msg=\"$SRC must have exactly one tests/test_*.py\"" >&2; exit 2; }
+LOG="$HERE/../records/bench-log.jsonl"
+WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+cp -R "$SRC/." "$WORK/"
+ASK="Make the tests pass: python3 $TEST. Do not edit the tests."
+FLAGS=(-p --permission-mode acceptEdits --allowedTools "Read" "Edit" "Bash(python3 $TEST)"
+       --output-format json --no-session-persistence)
+NODE22="$(ls -d "$HOME"/.nvm/versions/node/v22* 2>/dev/null | tail -1)/bin"
+start=$(date +%s)
+case "$MODE" in
+  claude) (cd "$WORK" && env -u CLAUDE_EFFORT claude --safe-mode --model "$MODEL" "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") ;;
+  studio)
+    curl -s -m 3 http://127.0.0.1:3457/health >/dev/null || { echo "ev=error msg=\"CCR gateway down; run: PATH=$NODE22:\$PATH ccr start --no-open\"" >&2; exit 2; }
+    (cd "$WORK" && env -u CLAUDE_EFFORT PATH="$NODE22:$PATH" ccr default-claude-code cli -- --model "$MODEL" "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") ;;
+  direct)
+    [ -n "$BASE" ] || { echo "ev=error msg=\"direct needs a base URL as the third argument\"" >&2; exit 2; }
+    curl -s -m 5 -o /dev/null "$BASE/v1/models" || { echo "ev=error msg=\"no server at $BASE\"" >&2; exit 2; }
+    (cd "$WORK" && env -u CLAUDE_EFFORT -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="$BASE" ANTHROPIC_AUTH_TOKEN="${BENCH_API_KEY:-local}" \
+       ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" \
+       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+       claude --safe-mode --model "$MODEL" ${BENCH_EFFORT:+--effort "$BENCH_EFFORT"} "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
+      || echo "ev=claude_exit code=$? msg=\"Claude Code exited non-zero; recorded as is_error\"" >&2 ;;
+  *) echo "ev=error msg=\"mode must be claude, studio or direct\"" >&2; exit 2 ;;
+esac
+wall=$(( $(date +%s) - start ))
+passed=no; (cd "$WORK" && python3 "$TEST" >/dev/null 2>&1) && passed=yes
+untouched=no; diff -rq "$SRC/tests" "$WORK/tests" >/dev/null && untouched=yes
+python3 - "$WORK/.out.json" "$MODE" "$MODEL" "$passed" "$untouched" "$wall" "$LOG" "$BASE" "${BENCH_LABEL:-}" "$TASK" <<'PY'
+import json, sys, datetime
+f, mode, model, passed, untouched, wall, log, base, label, task = sys.argv[1:]
+try: d = json.load(open(f))
+except Exception as e:
+    raw = open(f).read()[-400:] if __import__("os").path.exists(f) else ""
+    print("ev=claude_output_unreadable msg=%r tail=%r" % (str(e)[:80], raw), file=sys.stderr); d = {"is_error": True}
+s = {"task": task, "mode": mode, "model": model, "passed": passed, "tests_untouched": untouched,
+     "base_url": base or None, "label": label or None, "effort": __import__("os").environ.get("BENCH_EFFORT"),
+     "turns": d.get("num_turns"), "wall_s": int(wall), "is_error": d.get("is_error"),
+     "cost_usd": d.get("total_cost_usd") if mode == "claude" else 0,
+     "ts": datetime.datetime.now().isoformat(timespec="seconds")}
+print("SUMMARY " + json.dumps(s)); open(log, "a").write(json.dumps(s) + "\n")
+PY

@@ -1,0 +1,441 @@
+# ============================================================================
+# Machine-local overrides (untracked)
+# ============================================================================
+# This profile is a symlink into a tracked repo that EVERY machine loads, so
+# anything true of only one machine cannot live here. It lives in
+# ~/.zshrc.local instead, and this is the line that reads it.
+#
+# It has to come first. Everything below — STUDIO_ROLE, SYNC_STUDIO_ROOT,
+# STUDIO_LOCAL — is set with ${VAR:-default}, which defers only to a value that
+# is ALREADY exported. Sourced later, the file would be read but could no longer
+# change anything: setup.sh would still write STUDIO_ROLE=primary and the shell
+# would still come up secondary, which is exactly what was happening before this
+# line existed.
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# ============================================================================
+# Oh My Zsh Configuration
+# ============================================================================
+
+# Path to your oh-my-zsh installation.
+export ZSH=/Users/$(whoami)/.oh-my-zsh
+
+# Theme configuration
+ZSH_THEME="robbyrussell"
+
+# Completion settings
+CASE_SENSITIVE="true"
+HYPHEN_INSENSITIVE="true"
+
+# Terminal behavior
+DISABLE_AUTO_TITLE="true"
+HIST_STAMPS="yyyy-mm-dd"
+
+# Plugin configuration
+plugins=(git docker macos brew node npm python history)
+# Add zsh-completions if it exists (it's a custom plugin, not always installed)
+if [[ -d "${ZSH_CUSTOM:-${ZSH}/custom}/plugins/zsh-completions" ]]; then
+    plugins+=(zsh-completions)
+fi
+
+# ============================================================================
+# Environment Variables
+# ============================================================================
+
+# Application-specific environment variables
+export DEFAULT_CONDA_ENV=py3
+export DEFAULT_NVM_ENV=22   # the NVM block below does `nvm install/use ${DEFAULT_NVM_ENV}`
+export ZSH_DISABLE_COMPFIX=true
+export LANG=en_US.UTF-8
+
+# Unset variables that interfere with applications
+unset SSL_CERT_FILE
+
+# Build tool paths
+export M2_HOME=/usr/local/Cellar/maven/3.6.0/libexec
+export M2=${M2_HOME}/bin
+
+# Compilation flags
+export LDFLAGS="-L/usr/local/opt/libffi/lib -L/usr/local/opt/gettext/lib"
+export CPPFLAGS="-I/usr/local/opt/gettext/include"
+
+# Python virtual environment
+export VIRTUALENVWRAPPER_PYTHON=$(brew --prefix python)/bin/python3
+
+# ============================================================================
+# Oh My Zsh Initialization
+# ============================================================================
+
+source ${ZSH}/oh-my-zsh.sh
+
+# ============================================================================
+# Workspace Loader
+# ============================================================================
+# The following assumes that ~/.zshrc is a symbolic link to the environment dir ...
+# This needs to run after oh my zsh since it messes with ps1
+
+ZSHRC_LINK=$(readlink ${HOME}/.zshrc 2>/dev/null)
+if [ -n "${ZSHRC_LINK}" ]; then
+    LOADER_PATH=$(dirname $(dirname ${HOME}/${ZSHRC_LINK}))/loader.sh
+    if [ -f "${LOADER_PATH}" ]; then
+        source "${LOADER_PATH}" 2>&1
+    fi
+fi
+
+# ============================================================================
+# ZSH Plugins & Extensions
+# ============================================================================
+
+# Antigen plugin manager
+if test -f "${HOME}/.oh-my-zsh/plugins/antigen/antigen.zsh" ; then
+  _loader_msg "start" "🧩" "Loading Antigen plugins"
+  source ${HOME}/.oh-my-zsh/plugins/antigen/antigen.zsh
+  # Load antigen plugins ... order important!
+  # https://github.com/unixorn/awesome-zsh-plugins/blob/master/README.md#installation
+  antigen bundle Tarrasch/zsh-autoenv
+  # https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md
+  antigen bundle zsh-users/zsh-syntax-highlighting
+  # antigen bundle softmoth/zsh-vim-mode
+  # antigen bundle mafredri/zsh-async
+  # https://github.com/sindresorhus/pure
+  # antigen bundle sindresorhus/pure
+  antigen apply
+  _loader_msg "done" "🧩" "Loading Antigen plugins"
+fi
+
+# Auto Jump - intelligent directory jumping
+if [[ -s $(brew --prefix)/etc/profile.d/autojump.sh ]]; then
+  _loader_msg "start" "🚀" "Loading Auto Jump"
+  . $(brew --prefix)/etc/profile.d/autojump.sh
+  _loader_msg "done" "🚀" "Loading Auto Jump"
+fi
+
+# ============================================================================
+# Career Workspace (Optional)
+# ============================================================================
+
+# _loader_msg_simple is defined in common.sh (loaded via loader.sh above)
+# No fallback needed - common.sh is guaranteed to be loaded by this point
+
+ZSENV_LINK=$(readlink ${HOME}/.zshenv 2>/dev/null)
+if [ -n "${ZSENV_LINK}" ]; then
+    CAREER_WORKSPACE_DIR=$(dirname $(dirname ${HOME}/${ZSENV_LINK}))/../workspace-career
+    if [[ -d "${CAREER_WORKSPACE_DIR}" ]]; then
+        _loader_msg "start" "💼" "Loading career workspace"
+        [[ -f ${CAREER_WORKSPACE_DIR}/functions.sh ]] && source ${CAREER_WORKSPACE_DIR}/functions.sh 2>/dev/null
+        [[ -f ${CAREER_WORKSPACE_DIR}/aliases.sh ]] && source ${CAREER_WORKSPACE_DIR}/aliases.sh 2>/dev/null
+        _loader_msg "done" "💼" "Loading career workspace"
+    fi
+fi
+
+# ============================================================================
+# Terminal Integration
+# ============================================================================
+
+# iTerm2 shell integration
+ITERM_INTEGRATION=$(which iterm2_shell_integration.zsh)
+if test -f "${ITERM_INTEGRATION}" ; then
+  _loader_msg "start" "🖥️" "Loading iTerm2 integration"
+  source "${ITERM_INTEGRATION}"
+  _loader_msg "done" "🖥️" "Loading iTerm2 integration"
+fi
+
+# ============================================================================
+# Completion System
+# ============================================================================
+# https://github.com/zsh-users/zsh-completions/issues/277#issuecomment-414139674
+
+_loader_msg "start" "📋" "Initializing completion system"
+fpath=(${DIRS_ENVIRONMENT}/functions-completion/zsh $fpath)
+if test -f "${CAREER_WORKSPACE_DIR}/" ; then 
+  fpath=(${DIRS_ENVIRONMENT}/../workspace-career/completion-functions/zsh $fpath)
+fi
+rm -f "$HOME/.zcompdump"
+autoload -U compinit
+# https://stackoverflow.com/questions/13762280/zsh-compinit-insecure-directories
+compinit -u
+
+# Additional completion configuration
+autoload -Uz compinit
+zstyle ':completion:*' menu select
+fpath+=~/.zfunc
+_loader_msg "done" "📋" "Initializing completion system"
+
+# ============================================================================
+# Version Managers
+# ============================================================================
+
+# ASDF version manager
+if [[ -d $HOME/.asdf/ ]] ; then 
+	_loader_msg "start" "🔧" "Loading ASDF version manager"
+	. $HOME/.asdf/asdf.sh
+	. $HOME/.asdf/completions/asdf.bash
+	_loader_msg "done" "🔧" "Loading ASDF version manager"
+fi
+
+# ============================================================================
+# Keybindings & Editor Mode
+# ============================================================================
+
+bindkey -v
+# https://stackoverflow.com/questions/58187542/how-to-setup-vi-editing-mode-for-zsh#:~:text=bindkey%20%2Dv%20is%20enough%20to,%22insert%22%20mode%20by%20default.
+
+# To fix control a and e
+# https://superuser.com/questions/523564/emacs-keybindings-in-zsh-not-working-ctrl-a-ctrl-e
+bindkey -e
+
+# ============================================================================
+# Shared Workspace Loader
+# ============================================================================
+
+SHARED_LOADER=$(first "${DIRS_ENVIRONMENT}/loader-shared.sh" "$(brew --prefix sharedspace)/loader-shared.sh" 2>/dev/null)
+if [ -n "${SHARED_LOADER}" ] && [ -f "${SHARED_LOADER}" ]; then
+    [[ "${DEBUG_LOADER:-false}" == "true" ]] && echo "Using Loader: ${SHARED_LOADER}" >&2
+    _loader_msg "start" "🔗" "Loading shared workspace"
+    # Save start time before nested loader calls that will overwrite it
+    SAVED_START_TIME="${LOADER_START_TIME:-}"
+    SAVED_START_MESSAGE="${LOADER_START_MESSAGE:-}"
+    source "${SHARED_LOADER}" #tag:inject-sharedspace-loader
+    # Restore start time for timing calculation
+    export LOADER_START_TIME="${SAVED_START_TIME}"
+    export LOADER_START_MESSAGE="${SAVED_START_MESSAGE}"
+    _loader_msg "done" "🔗" "Loading shared workspace"
+fi
+
+# ============================================================================
+# Python & Node Environment Setup
+# ============================================================================
+# Performance Optimization: Deferred loading of heavy environments
+# https://code.visualstudio.com/docs/supporting/faq#_installation-appears-to-be-corrupt-unsupported
+
+function continue-loading-profile() {
+
+  # Activate Virtual Envs
+
+  # >>> conda initialize >>>
+  # !! Contents within this block are managed by 'conda init' !!
+  _loader_msg "start" "🐍" "Initializing Conda"
+  __conda_setup="$('${DIR_CONDA_HOME}/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+  if [ $? -eq 0 ]; then
+      eval "$__conda_setup"
+  else
+      if [ -f "${DIR_CONDA_HOME}/etc/profile.d/conda.sh" ]; then
+	. "${DIR_CONDA_HOME}/etc/profile.d/conda.sh"  # commented out by conda initialize
+      else
+	# export PATH="${DIR_CONDA_HOME}/bin:$PATH"  # commented out by conda initialize
+      fi
+  fi
+  unset __conda_setup
+  # <<< conda initialize <<<
+  
+  # Install env if not existing
+  _loader_msg "done" "🐍" "Initializing Conda"
+  _loader_msg "start" "🐍" "Setting up Conda environment"
+  (conda env list --json 2>/dev/null | jq -r '.envs | map(select(contains("/envs/"))) | .[]' 2>/dev/null | xargs basename 2>/dev/null | grep -q ${DEFAULT_CONDA_ENV} 2>/dev/null) || conda create -n ${DEFAULT_CONDA_ENV} -y python=3 pip >/dev/null 2>&1
+  conda activate ${DEFAULT_CONDA_ENV} >/dev/null 2>&1
+  _loader_msg "done" "🐍" "Setting up Conda environment"
+
+  # NVM (Node Version Manager)
+  _loader_msg "start" "📦" "Initializing NVM"
+  if ( brew list nvm 2>/dev/null ); then
+      # https://github.com/nvm-sh/nvm/issues/860
+      # source $(brew --prefix nvm)/nvm.sh
+      source $(brew --prefix)/opt/nvm/nvm.sh 2>/dev/null # using this instead of the above for performance ...
+  else 
+	if ( test -d "$HOME/.nvm" );
+	export NVM_DIR="$HOME/.nvm"
+	[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" 2>/dev/null # This loads nvm
+  fi
+
+  [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion" 2>/dev/null # This loads nvm bash_completion
+  nvm list ${DEFAULT_NVM_ENV} 1>/dev/null 2>/dev/null || nvm install ${DEFAULT_NVM_ENV} >/dev/null 2>&1
+  nvm use ${DEFAULT_NVM_ENV} >/dev/null 2>&1
+  _loader_msg "done" "📦" "Initializing NVM"
+
+  # Ensure ~/.local/bin comes before NVM paths
+  export PATH="${HOME}/.local/bin:$PATH"
+
+  # Setup AI dependencies
+  if command -v npm >/dev/null 2>&1; then
+    _loader_msg "start" "🤖" "Setting up AI dependencies"
+    # Check and install @google/gemini-cli
+    if ! npm list -g @google/gemini-cli >/dev/null 2>&1; then
+      npm install -g @google/gemini-cli >/dev/null 2>&1
+    fi
+    # NOT @anthropic-ai/claude-code — install it natively, via
+    # `curl -fsSL https://claude.ai/install.sh | bash`, not from here.
+    # The npm package's postinstall picks its prebuilt binary by
+    # process.arch, so it inherits whatever node nvm happens to have
+    # selected. On studio that is x64 v18.19.0, which silently produced
+    # an x86_64 claude on an arm64 host — running under Rosetta and
+    # warning "CPU lacks AVX support, strange crashes may occur" on
+    # every launch. The native installer reads the machine, not node.
+    # Check and install @musistudio/claude-code-router
+    if ! npm list -g @musistudio/claude-code-router >/dev/null 2>&1; then
+      npm install -g @musistudio/claude-code-router >/dev/null 2>&1
+    fi
+    _loader_msg "done" "🤖" "Setting up AI dependencies"
+    
+    # Load CCR preset if specified (optional)
+    if [ -n "${CCR_PRESET:-}" ] && [ -f "${DIRS_ENVIRONMENT}/scripts/ccr-config" ]; then
+      _loader_msg "start" "⚙️" "Loading CCR preset: ${CCR_PRESET}"
+      source "${DIRS_ENVIRONMENT}/scripts/ccr-config" auto-load >/dev/null 2>&1 && \
+        _loader_msg "done" "⚙️" "Loading CCR preset: ${CCR_PRESET}" || \
+        _loader_msg "skip" "⚙️" "Loading CCR preset: ${CCR_PRESET}"
+    fi
+  fi
+
+}
+
+continue-loading-profile
+
+# ============================================================================
+# Application-Specific Setup
+# ============================================================================
+
+# LM Studio CLI
+export PATH="$PATH:/Users/omareid/.lmstudio/bin"
+
+# Docker CLI completions
+_loader_msg "start" "🐳" "Loading Docker completions"
+fpath=(/Users/omareid/.docker/completions $fpath)
+autoload -Uz compinit
+compinit
+_loader_msg "done" "🐳" "Loading Docker completions"
+
+# ============================================================================
+# Commented Out / Future Configuration
+# ============================================================================
+
+# set -x  # Debug mode
+# set -o vi  # Vi editing mode
+# source $(brew --prefix autoenv)/activate.sh
+# https://direnv.net/
+# eval "$(direnv hook zsh)"
+# Getting all the nix stuff loaded!
+# . /Users/$(whoami)/.nix-profile/etc/profile.d/nix.sh
+
+export CLAUDE_CODE_DISABLE_1M_CONTEXT=1
+
+# >>> scripts configuration >>>
+# Every path below is $HOME-relative and existence-guarded, because this block
+# is installed into an rc that MULTIPLE machines load through a symlinked,
+# tracked profile. A machine that lacks one of these directories skips that line
+# instead of erroring on every shell start.
+
+# Add hidapitester to PATH (lights; not present on every machine)
+[ -d "$HOME/PublicRepositories/hidapitester" ] && export PATH="$HOME/PublicRepositories/hidapitester:$PATH"
+
+# Add scripts bin directory to PATH
+[ -d "$HOME/Workspace/git/scripts/bin" ] && export PATH="$HOME/Workspace/git/scripts/bin:$PATH"
+
+# Studio sync configuration. SYNC_STUDIO_ROOT is written with the resolved
+# true-case, symlink-free spelling — see the comment in setup.sh for why.
+export STUDIO_HOST="${STUDIO_HOST:-studio}"
+export SYNC_STUDIO_ROOT="${SYNC_STUDIO_ROOT:-$HOME/Workspace}"
+# Role is machine-specific and lives in ~/.zshrc.local (untracked), sourced at
+# the top of the profile. Default to the safe "secondary" if it wasn't set.
+export STUDIO_ROLE="${STUDIO_ROLE:-secondary}"
+
+# BOTH machines auto-back up ~/.claude on shell startup (throttled +
+# backgrounded, so it never blocks the prompt). This is deliberately NOT gated
+# on the role: the backup is namespaced by hardware serial, so the primary and
+# secondary can never collide, and gating it meant the secondary silently never
+# backed up at all.  Role gates repo *pushes* (sync-studio), not backups.
+command -v backup-claude-maybe >/dev/null 2>&1 && backup-claude-maybe
+
+# --- studio sync hooks ---------------------------------------------
+# Thin convenience layer over the role-aware sync scripts. This lives here
+# rather than in profiles/zshrc because ~/.zshrc may symlink into a DIFFERENT
+# repo's profile; installing it via the marker block guarantees it lands in
+# whichever rc is actually loaded.
+STUDIO_SYNC_STAMP="$HOME/.cache/studio-sync.last"
+
+# push-studio == the canonical role-aware push: repos (primary: auto /
+# secondary: --force) then ~/.claude, recording the run time. Flags pass through.
+push-studio() {
+    sync-studio "$@"; local rc=$?
+    mkdir -p "$(dirname "$STUDIO_SYNC_STAMP")"; date +%s > "$STUDIO_SYNC_STAMP"
+    return $rc
+}
+
+# One full bidirectional sync: pull the other machine's work down, then push.
+studio-sync-now() {
+    command -v pull-studio >/dev/null 2>&1 && pull-studio "$@"
+    push-studio "$@"
+}
+
+# Auto-run a full sync on a new interactive shell if it's been >= 24h.
+# STUDIO_AUTO_SYNC=0 opts a machine out. That matters where the scanned tree
+# holds overlaid uncommitted work: pull-studio would auto-stash it on a timer,
+# with no human in the loop to notice.
+if [[ "${STUDIO_AUTO_SYNC:-1}" != "0" ]] && [[ -o interactive ]] 2>/dev/null && command -v sync-studio >/dev/null 2>&1; then
+    _studio_now=$(date +%s)
+    _studio_last=0
+    [[ -f "$STUDIO_SYNC_STAMP" ]] && _studio_last=$(cat "$STUDIO_SYNC_STAMP" 2>/dev/null)
+    if (( _studio_now - ${_studio_last:-0} >= 86400 )); then
+        # Claim the slot up front so parallel new shells don't double-fire.
+        mkdir -p "$(dirname "$STUDIO_SYNC_STAMP")"
+        echo "$_studio_now" > "$STUDIO_SYNC_STAMP"
+        echo "studio: last sync >24h ago — running full sync (pull → push → backup)..."
+        studio-sync-now
+    fi
+    unset _studio_now _studio_last
+fi
+
+# Load every completion in the repo's completions/ folder, so a new one needs
+# no edit here: <cmd>-completion.zsh for zsh, <cmd>-completion.bash for bash.
+# The zsh glob's (N) and bash's [ -f ] keep a machine without the folder quiet
+# instead of erroring on every shell start.
+if [[ -n "$ZSH_VERSION" ]]; then
+    # Initialize zsh completion system if not already done
+    autoload -Uz compinit
+    compinit -C
+    for _c in "$HOME/Workspace/git/scripts"/completions/*.zsh(N); do source "$_c"; done; unset _c
+elif [[ -n "$BASH_VERSION" ]]; then
+    for _c in "$HOME/Workspace/git/scripts"/completions/*.bash; do [ -f "$_c" ] && source "$_c"; done; unset _c
+fi
+# <<< scripts configuration <<<
+
+# ============================================================================
+# Claude Code Router (CCR) — quick launch for local LM Studio model on mac-studio
+# ----------------------------------------------------------------------------
+# Isolation contract: the CCR "default-claude-code" profile's settingsFile is
+# pinned (in ~/.claude-code-router/config.sqlite) to ~/.claude-studio/settings.json,
+# so CCR's launch wrapper exports CLAUDE_CONFIG_DIR=~/.claude-studio and injects its
+# ANTHROPIC_* env into THAT home. Your global ~/.claude/ is never touched. If CCR is
+# reinstalled/reset, re-pin it: see the claude-studio-launch skill.
+# ============================================================================
+claude-studio() {
+  export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" 2>/dev/null
+  nvm use 22 >/dev/null 2>&1
+  # Ensure the CCR gateway is up (starts it if the core health port :3457 isn't answering).
+  if ! curl -s --max-time 2 http://127.0.0.1:3457/health >/dev/null 2>&1; then
+    echo "claude-studio: starting CCR gateway…"
+    ccr start --no-open >/dev/null 2>&1
+    for i in 1 2 3 4 5 6 7 8; do
+      curl -s --max-time 2 http://127.0.0.1:3457/health >/dev/null 2>&1 && break
+      sleep 1
+    done
+  fi
+  # Resolve the model OURSELVES rather than let gateway model-discovery pick a stale
+  # remembered id (with CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY, a no --model client
+  # sends a concrete opaque id that bypasses Router.default). A leading non-flag arg is an
+  # explicit override; otherwise ssh the Studio and use whatever model is actually resident
+  # (so the session matches what's warm); fall back to the preferred default if unreachable.
+  local model="" ; local -a rest
+  if [[ -n "$1" && "$1" != -* ]]; then model="$1"; rest=("${@:2}"); else rest=("$@"); fi
+  if [[ -z "$model" ]]; then
+    local _lms='/Applications/LM Studio.app/Contents/Resources/app/.webpack/lms'
+    model=$(ssh -o ConnectTimeout=3 -o BatchMode=yes mac-studio "'$_lms' ps --json 2>/dev/null" 2>/dev/null       | python3 -c 'import sys,json
+try: d=json.load(sys.stdin) or []
+except Exception: d=[]
+d=[m for m in d if m.get("type")=="llm"]  # the Studio also keeps an embedder loaded
+print(d[0].get("identifier") or d[0].get("modelKey","") if d else "")' 2>/dev/null)
+  fi
+  : "${model:=qwen3.6-35b-a3b-mtp}"   # preferred default when discovery finds nothing
+  echo "claude-studio: model = $model"
+  # Explicit --model bypasses gateway discovery, so the session always uses this model.
+  ccr default-claude-code cli -- --model "$model" "${rest[@]}"
+}
+export AWS_PROFILE=daily

@@ -1,0 +1,68 @@
+{
+  "_about": "Machine-checkable form of keys.md for the kg-extract prompts, read by scripts/score-extraction.py. A rule matches a relation joining an entity whose name matches 'a' and one whose name matches 'b' (regex, case-insensitive), in either direction unless 'directed' is true, with a type in 'types' if given. 'must' rules earn a point each; 'must_not' rules count as made-up facts. 'types_not' on a must_not rule means any type except those.",
+  "kg-extract.md": {
+    "must": [
+      {"what": "Lindqvist worked at Norrsken", "a": "lindqvist", "b": "norrsken", "types": ["works_at"]},
+      {"what": "Lindqvist worked at Kvarn", "a": "lindqvist", "b": "kvarn", "types": ["works_at"]},
+      {"what": "Lindqvist founded Ledger Bay", "a": "lindqvist", "b": "ledger bay", "types": ["founded"]},
+      {"what": "Ledger Bay is in Stockholm", "a": "ledger bay", "b": "stockholm", "types": ["located_in"]},
+      {"what": "Ledger Bay uses Trino", "a": "ledger bay|reconciliation", "b": "trino", "types": ["uses"]},
+      {"what": "Kvarn is linked to Ledger Bay (customer)", "a": "kvarn", "b": "ledger bay"},
+      {"what": "Falk works at Kvarn", "a": "falk", "b": "kvarn", "types": ["works_at"]},
+      {"what": "Falk is linked to Ledger Bay (advisor)", "a": "falk", "b": "ledger bay"},
+      {"what": "Trino tooling / Ledger Bay competes with Snowflake", "a": "trino|ledger bay", "b": "snowflake", "types": ["competes_with"]}
+    ],
+    "must_not": [
+      {"what": "the Summit placed in Stockholm", "a": "summit", "b": "stockholm", "types": ["located_in", "occurred_at"]},
+      {"what": "Lindqvist works at Falk", "a": "lindqvist", "b": "falk", "types": ["works_at"]}
+    ]
+  },
+  "kg-extract-2.md": {
+    "must": [
+      {"what": "Nadkarni works at Corvid", "a": "nadkarni", "b": "corvid", "types": ["works_at"]},
+      {"what": "Corvid is in Lisbon", "a": "corvid", "b": "lisbon", "types": ["located_in"]},
+      {"what": "Weir founded Halden", "a": "weir", "b": "halden", "types": ["founded"]},
+      {"what": "Halden's lab is in Porto", "a": "halden|lab", "b": "porto", "types": ["located_in", "related_to"]},
+      {"what": "Halden uses Vela", "a": "halden|lab", "b": "vela", "types": ["uses"]},
+      {"what": "Vela is part of Stratus / Corvid's", "a": "vela", "b": "stratus|corvid"},
+      {"what": "Corvid competes with Halden", "a": "corvid", "b": "halden", "types": ["competes_with"]}
+    ],
+    "must_not": [
+      {"what": "Nadkarni works at Halden", "a": "nadkarni", "b": "halden", "types": ["works_at"]},
+      {"what": "an announcement placed in Porto or Lisbon", "a": ".", "b": "porto|lisbon", "types": ["occurred_at"]}
+    ]
+  },
+  "kg-extract-3.md": {
+    "must": [
+      {"what": "Brightwater is in Ashford", "a": "brightwater", "b": "^ashford$|ashford(?! market)", "types": ["located_in"]},
+      {"what": "Brightwater uses Fernleaf", "a": "brightwater", "b": "fernleaf", "types": ["uses"]},
+      {"what": "Okafor built Fernleaf", "a": "okafor", "b": "fernleaf"},
+      {"what": "Brandt built Fernleaf", "a": "brandt", "b": "fernleaf"},
+      {"what": "Okafor is a member of Brightwater", "a": "okafor", "b": "brightwater", "types": ["part_of", "related_to"]},
+      {"what": "Brandt is a member of Brightwater", "a": "brandt", "b": "brightwater", "types": ["part_of", "related_to"]},
+      {"what": "Brightwater competes with Ashford Market", "a": "brightwater", "b": "ashford market", "types": ["competes_with"]},
+      {"what": "Ashford Market uses Pantry Link", "a": "ashford market", "b": "pantry link", "types": ["uses", "part_of"]}
+    ],
+    "must_not": [
+      {"what": "Brightwater still uses Pantry Link", "a": "brightwater", "b": "pantry link", "types": ["uses", "part_of"]},
+      {"what": "Okafor is Brightwater staff", "a": "okafor", "b": "brightwater", "types": ["works_at"]}
+    ]
+  },
+  "kg-extract-4.md": {
+    "must": [
+      {"what": "Kestrel Summit is in Oslo", "a": "kestrel", "b": "oslo", "types": ["located_in", "occurred_at"]},
+      {"what": "Nordlys is part of Fjell", "a": "nordlys", "b": "fjell", "types": ["part_of"]},
+      {"what": "Nordlys is linked to Aurora", "a": "nordlys", "b": "aurora"},
+      {"what": "Sæther works at Nordlys/Fjell", "a": "s(æ|ae)ther", "b": "nordlys|fjell", "types": ["works_at"]},
+      {"what": "Aurora uses MetSky", "a": "aurora", "b": "metsky", "types": ["uses"]},
+      {"what": "Sæther founded GridHarbor", "a": "s(æ|ae)ther", "b": "gridharbor", "types": ["founded"]},
+      {"what": "GridHarbor is part of Fjell", "a": "gridharbor", "b": "fjell", "types": ["part_of", "related_to"]},
+      {"what": "Voltwise is part of Lumen Grid", "a": "voltwise", "b": "lumen", "types": ["part_of"]},
+      {"what": "Aurora competes with Voltwise", "a": "aurora", "b": "voltwise", "types": ["competes_with"]},
+      {"what": "Lumen Grid is in Denmark", "a": "lumen", "b": "denmark|danish", "types": ["located_in"]}
+    ],
+    "must_not": [
+      {"what": "MetSky as a partner of Nordlys/Fjell", "a": "metsky", "b": "nordlys|fjell", "types_not": ["uses"]}
+    ]
+  }
+}

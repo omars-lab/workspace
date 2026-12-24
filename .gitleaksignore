@@ -1,0 +1,5 @@
+# Findings checked by hand and accepted as false alarms (gitleaks skips these fingerprints).
+# A documented "bad" example in the code-review skill, not a real key:
+.claude/skills/review-code/security.md:generic-api-key:142
+# The user value is built from $USER and a password-store lookup, not a literal:
+functions-extensions/jira.sh:curl-auth-user:8

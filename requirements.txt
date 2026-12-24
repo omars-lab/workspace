@@ -1,0 +1,12 @@
+BeautifulSoup4
+requests
+xerox
+uncurl
+markdown
+pandas
+arrow
+catt
+lark-parser
+spacy >= 2.3.2
+ipdb
+selenium

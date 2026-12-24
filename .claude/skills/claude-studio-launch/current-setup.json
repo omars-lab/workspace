@@ -1,0 +1,7 @@
+{
+  "_what": "The decided everyday setup: which file in setups/ plain claude-local launches. Changed only when an lmstudio-tuning decision lands (that skill's section 5a); each change names its record and blog post.",
+  "setup": "qwen-3-6",
+  "decided": "2026-12-08",
+  "record": ".claude/skills/lmstudio-tuning/records/2026-12-07-serving-setups.md",
+  "blog_post": "/craft/generative-ai/my-genai-workflow/setting-up-a-local-model-rig"
+}
