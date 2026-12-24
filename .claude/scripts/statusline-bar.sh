@@ -29,6 +29,18 @@ model=$(echo "$input" | jq -r '.model.display_name // .model.id // "?"')
 cwd=$(echo "$input" | jq -r '.cwd // empty')
 dir=$(basename "$cwd" 2>/dev/null || echo "?")
 
+# Short tags after the model: context window size (200k, 1M) and effort (L, M, H, XH, Max)
+win=$(echo "$input" | jq -r '.context_window.context_window_size // empty')
+if [[ -n "$win" ]]; then
+    if [[ "$win" -ge 1000000 ]]; then win_tag="$((win / 1000000))M"; else win_tag="$((win / 1000))k"; fi
+fi
+case "$(echo "$input" | jq -r '.effort.level // empty')" in
+    low) effort_tag="L" ;; medium) effort_tag="M" ;; high) effort_tag="H" ;;
+    xhigh) effort_tag="XH" ;; max) effort_tag="Max" ;; *) effort_tag="" ;;
+esac
+tags=$(printf '%s' "${win_tag:-}${win_tag:+${effort_tag:+·}}${effort_tag}")
+[[ -n "$tags" ]] && model+=" ${C_GRAY}[${tags}]${C_ACCENT}"
+
 # Get git branch, uncommitted file count, and sync status
 branch=""
 git_status=""
@@ -102,7 +114,36 @@ transcript_path=$(echo "$input" | jq -r '.transcript_path // empty')
 # (more accurate than total_input_tokens which excludes system prompt/tools/memory)
 # See: github.com/anthropics/claude-code/issues/13652
 max_context=$(echo "$input" | jq -r '.context_window.context_window_size // 200000')
+
+# Measure against the auto-compact window, not the full model window: with 1M on and
+# autoCompactWindow 400000, compaction runs near 400k, and context_window_size (1M) would
+# make the bar read ~37% at that point. The JSON has no compact field, so read it the way
+# Claude Code does: env var first, then settings (local > project > user; a per-model
+# modelSettings value beats the top-level key in the same file). Capped at the model window.
+compact_window="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}"
+if [[ -z "$compact_window" ]]; then
+    model_id=$(echo "$input" | jq -r '.model.id // empty')
+    cfg_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+    for f in "$cwd/.claude/settings.local.json" "$cwd/.claude/settings.json" \
+             "$cfg_dir/settings.local.json" "$cfg_dir/settings.json"; do
+        [[ -f "$f" ]] || continue
+        compact_window=$(jq -r --arg m "$model_id" \
+            '.modelSettings[$m].autoCompactWindow // .autoCompactWindow // empty' "$f" 2>/dev/null)
+        [[ -n "$compact_window" ]] && break
+    done
+fi
+# "auto" (what /autocompact saves) and no setting at all both mean Anthropic's tuned
+# default: 400k on native-1M models, the model's own limit otherwise (docs: model-config,
+# "Default auto-compact thresholds").
+if [[ -z "$compact_window" || "$compact_window" == "auto" ]]; then
+    if [[ "$max_context" -ge 1000000 ]]; then compact_window=400000; else compact_window="$max_context"; fi
+fi
+if [[ "$compact_window" =~ ^[0-9]+$ && "$compact_window" -lt "$max_context" ]]; then
+    max_context="$compact_window"
+    ctx_tag="$((max_context / 1000))k"   # e.g. "400k"; the model tag still shows [1M]
+fi
 max_k=$((max_context / 1000))
+ctx_tag="${ctx_tag:-${win_tag:-${max_k}k}}"
 
 # Calculate context bar from transcript
 if [[ -n "$transcript_path" && -f "$transcript_path" ]]; then
@@ -145,7 +186,7 @@ if [[ -n "$transcript_path" && -f "$transcript_path" ]]; then
         fi
     done
 
-    ctx="${bar} ${C_GRAY}${pct_prefix}${pct}% of ${max_k}k tokens"
+    ctx="${bar} ${C_GRAY}${pct_prefix}${pct}% of ${ctx_tag} tokens"
 else
     # Transcript not available yet - show baseline estimate
     baseline=20000
@@ -166,7 +207,7 @@ else
         fi
     done
 
-    ctx="${bar} ${C_GRAY}~${pct}% of ${max_k}k tokens"
+    ctx="${bar} ${C_GRAY}~${pct}% of ${ctx_tag} tokens"
 fi
 
 # Build output: Model | Dir | Branch (uncommitted) | Context
@@ -186,16 +227,21 @@ if [[ -n "$transcript_path" && -f "$transcript_path" ]]; then
     # Calculate visible length (without ANSI codes) - 10 chars for bar + content
     plain_output="${model} | 📁${dir}"
     [[ -n "$branch" ]] && plain_output+=" | 🔀${branch} ${git_status}"
-    plain_output+=" | xxxxxxxxxx ${pct}% of ${max_k}k tokens"
+    plain_output+=" | xxxxxxxxxx ${pct}% of ${ctx_tag} tokens"
     max_len=${#plain_output}
     last_user_msg=$(jq -rs '
         # Messages to skip (not useful as context)
         def is_unhelpful:
             startswith("[Request interrupted") or
             startswith("[Request cancelled") or
+            startswith("<") or
             . == "";
 
+        # Background-task notices, reminders and pasted-in notes are stored as "user" lines too;
+        # they carry an origin or isMeta, or start with a tag. Show only what the person typed.
         [.[] | select(.type == "user") |
+         select(.isMeta != true and .isCompactSummary != true and
+                (.origin == null or .origin.kind == "human")) |
          select(.message.content | type == "string" or
                 (type == "array" and any(.[]; .type == "text")))] |
         reverse |

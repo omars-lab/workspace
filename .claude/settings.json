@@ -2,7 +2,10 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "cleanupPeriodDays": 36500,
   "env": {
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE_IGNORE": "100"
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE_IGNORE": "100",
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
+    "NOTES_NOTEPLAN_CUTOFF": "2026-12-22"
   },
   "permissions": {
     "allow": [
@@ -22,21 +25,92 @@
       "Bash(make:*)",
       "Bash(brew:*)",
       "Bash(git:*)",
-      "mcp__chrome-devtools__new_page"
+      "mcp__chrome-devtools__new_page",
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr merge --squash:*)"
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "claude-opus-5-6",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup",
+        "matcher": "startup|resume|clear",
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/check-suggested-plugins.sh",
-            "timeout": 5,
-            "statusMessage": "Checking suggested plugins..."
+            "command": "~/.claude/scripts/check-claude-config.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/log-permission-decision.mjs tool-approvals",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/Workspace/git/hubs/.claude/skills/hubs/scripts/hub_yaml_hook.py",
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/log-permission-decision.mjs permission-prompts",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/opt/claude-cache-nudge/bin/claude-cache-nudge\" hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/opt/claude-cache-nudge/bin/claude-cache-nudge\" hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"/opt/homebrew/opt/claude-cache-nudge/bin/claude-cache-nudge\" hook",
+            "timeout": 5
           }
         ]
       }
@@ -47,18 +121,10 @@
     "command": "~/.claude/scripts/statusline-bar.sh"
   },
   "enabledPlugins": {
-    "reporting-manager@earlbear-claude-plugins": true,
-    "plugin-marketplace-manager@earlbear-claude-plugins": true,
-    "task-management-manager@earlbear-claude-plugins": true,
-    "living-artifacts-manager@earlbear-claude-plugins": true,
-    "repo-identity-manager@earlbear-claude-plugins": true,
-    "decision-tracking-manager@earlbear-claude-plugins": true,
-    "claude-routine-manager@earlbear-claude-plugins": true,
     "discover-oeid-plugins@oeid-claude-plugins": true,
     "config-manager@oeid-claude-plugins": true,
     "noteplan-manager@oeid-claude-plugins": true,
     "script-manager@oeid-claude-plugins": true,
-    "claude-manager@oeid-claude-plugins": true,
     "spirituality-manager@oeid-claude-plugins": true,
     "knowledge-manager@oeid-claude-plugins": true,
     "note-manager@oeid-claude-plugins": true,
@@ -75,7 +141,31 @@
     "design-partner@oeid-claude-plugins": true,
     "document-co-author@oeid-claude-plugins": true,
     "local-guide@oeid-claude-plugins": true,
-    "consumer@oeid-claude-plugins": true
+    "consumer@oeid-claude-plugins": true,
+    "guardrail-manager@oeid-claude-plugins": true,
+    "product-manager@earlbear-claude-plugins": true,
+    "wiki-manager@oeid-claude-plugins": true,
+    "typesafe@typesafe-ai": true,
+    "review-md@review-md": true,
+    "synthetic-store@earlbear-claude-plugins": true,
+    "routine-manager@earlbear-claude-plugins": true,
+    "instagram-manager@oeid-claude-plugins": true,
+    "development-manager@oeid-claude-plugins": true,
+    "skill-manager@oeid-claude-plugins": true,
+    "technique-manager@oeid-claude-plugins": true,
+    "task-management-manager@oeid-claude-plugins": true,
+    "session-manager@oeid-claude-plugins": true,
+    "intent-manager@oeid-claude-plugins": true,
+    "plugin-marketplace-manager@oeid-claude-plugins": true,
+    "living-artifacts-manager@oeid-claude-plugins": true,
+    "repo-identity-manager@oeid-claude-plugins": true,
+    "decision-tracking-manager@oeid-claude-plugins": true,
+    "whatsapp-manager@oeid-claude-plugins": true,
+    "loop-manager@oeid-claude-plugins": true,
+    "meeting-manager@oeid-claude-plugins": true,
+    "domain-manager@earlbear-claude-plugins": true,
+    "obsidian-manager@oeid-claude-plugins": true,
+    "icon-manager@oeid-claude-plugins": true
   },
   "extraKnownMarketplaces": {
     "earlbear-claude-plugins": {
@@ -107,15 +197,117 @@
         "source": "github",
         "repo": "Shopify/shopify-ai-toolkit"
       }
+    },
+    "typesafe-ai": {
+      "source": {
+        "source": "github",
+        "repo": "typesafe-ai/skills"
+      }
+    },
+    "review-md": {
+      "source": {
+        "source": "github",
+        "repo": "omars-lab/review-md"
+      }
+    },
+    "oeid-claude-plugins": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/omareid/Workspace/git/oeid-claude-plugin-marketplace"
+      }
+    },
+    "liquid-skills": {
+      "source": {
+        "source": "github",
+        "repo": "Shopify/liquid-skills"
+      }
+    },
+    "omars-lab": {
+      "source": {
+        "source": "github",
+        "repo": "omars-lab/claude-code-plugins"
+      }
     }
   },
-  "effortLevel": "high",
+  "effortLevel": "medium",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "autoCompactWindow": 400000,
+  "advisorModel": "fable",
   "plansDirectory": ".claude/plans",
   "tui": "default",
   "autoMemoryDirectory": ".claude/memory",
   "skipWorkflowUsageWarning": true,
   "theme": "light-daltonized",
+  "autoCompactEnabled": true,
   "remoteControlAtStartup": false,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(git push --force*:*) in /Users/omareid/Workspace/git/scripts",
+      "Bash(sync-github:* --no-leaks) in /Users/omareid/Workspace/git/scripts",
+      "Bash(pull-worktree:* --apply) in /Users/omareid/Workspace/git/scripts"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: Not queryable via gh (org/repo not derivable from origin remote — studio: SSH alias host). Origin is a private centralized git host (`studio:git/scripts.git`), not GitHub — treat as private/internal, not public",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: a password-manager note synced by `bin/zsh-secrets push/pull/edit`, plus an encrypted creds bundle for cross-machine transfer (`ssh-sync` skill tooling); a local untracked mode-600 secrets file is never sourced automatically",
+      "**Default / protected branches**: Not queryable via gh; repo docs show default branch `main` (from Repo facts) — no protection/ruleset info available",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: machine-to-machine sync over a private Tailscale network via the `studio` SSH alias, with a LAN fallback (`studio-lan`) and a pinned-tailnet alias (`studio-ts`); when direct SSH between machines is blocked, replication routes through a file-sync service or an SSH relay through studio",
+      "**Source control**: This repo (`/Users/omareid/Workspace/git/scripts`) and its `origin` remote (`studio:git/scripts.git`, a private centralized git host reached via SSH) — no additional orgs configured",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: studio (centralized git + backup host, reached via SSH alias `studio`/`studio-lan`/`studio-ts`, hosts bare repos, `~/.claude` backups, working-tree archives, and consolidated Claude project state)",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: local untracked secrets files and `bin/zsh-secrets`; repo `.env`/local config inside synced working trees; encrypted creds bundles during machine replication — share only with the same user across their own machines",
+      "**Data retention / declassification**: Claude Code sweeps session transcripts (and subagents/tool-results) after `cleanupPeriodDays` (default 30, tracked `.claude/settings.json` sets this to effectively disable via a large value) — the studio archive under `~/backups/projects` is outside `~/.claude` and is not subject to this sweep",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: personal infrastructure/dotfiles tooling — machine sync, backup, and replication scripts (hobby/personal use; posture leans personal given max subscription)",
+      "**Trusted repo**: `/Users/omareid/Workspace/git/scripts` (this repo) and its `origin` remote `studio:git/scripts.git` — a private, self-owned centralized git host; confidential material (non-secret) is fine to commit/push here, secrets are still never cleared in by that alone",
+      "**Org-specific CLIs**: None configured",
+      "**routine under /Users/omareid/Workspace/git/scripts/bin/ prefix**: the `bin/` scripts (`sync-studio`, `pull-studio`, `clone-studio`, `register-studio-repo`, `activate-studio-hooks`, `backup-claude`, `push-worktree`, `pull-worktree`, `bootstrap-studio`, `sync-github`, `lights`) are routine, developer-authored utility invocations in this repo"
+    ]
+  }
 }

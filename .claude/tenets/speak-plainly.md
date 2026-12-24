@@ -29,3 +29,32 @@ the same thing, but it sat inside a wiki-only section.)
 expaling th taks every time"; "i don't remeer what all these nubmers mean". This came after a
 sign-off question listed review findings as "#3, #4, #7, #12, #13 and #14", and his answer
 named numbers from a different review run.)
+
+## Write to ASD-STE100 (Simplified Technical English)
+
+Explain and document things in the style of ASD-STE100, the standard for simple technical English.
+It applies to the same text as above: replies, questions and their options, commit messages, PR
+titles and bodies, backlog lines, docs and skills. The core rules:
+
+- **Short sentences.** An instruction has 20 words or fewer. A description has 25 words or fewer.
+- **One instruction per sentence.** Write an instruction as a command: "Run the check", not "The
+  check should be run".
+- **Active voice and simple tenses.** Use present, simple past or simple future. Say who does
+  what: "The guard blocks the commit", not "The commit is blocked".
+- **One word, one meaning.** Use the same word for the same thing every time. Do not change words
+  to sound varied. Do not use a word with two meanings when a word with one meaning is possible.
+- **Short noun groups.** Use three nouns in a row at most. "The check that reads moved lines", not
+  "the moved-line provenance check rule".
+- **Keep the small words.** Keep "the", "a" and "that"; they make the sentence clear.
+- **One topic per paragraph,** six sentences at most. Use a list when there are steps or several
+  items.
+- **A warning starts with the command.** "Do not merge yet: the check fails", not a long reason
+  first.
+
+The rules above come from the standard's writing rules; its word list (the approved dictionary)
+is not copied here. When the standard and a rule above disagree, the rule above wins only for our
+own terms that must stay.
+
+(Omar, 2026-12-12: "explain in simple terms add to our claude md explaining and documenting things
+with ASD-STE100 standard". This came after a question about the content-loss guard used long
+sentences and internal words such as "a fully moved block may land in only one file".)

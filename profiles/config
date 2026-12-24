@@ -1,3 +1,6 @@
+# Hosts that name machines on the home network live outside this public repo.
+Include "~/Library/Mobile Documents/com~apple~CloudDocs/CloudDesktop/data/workspace/ssh-hosts.conf"
+
 # Look into this if the ssh config file grows out of proportion:
 # http://www.linuxsysadmintutorials.com/multiple-ssh-client-configuration-files/
 
@@ -56,12 +59,5 @@ host genai-server
 # those two aliases point at — which is why they are the ones that move.
 # ------------------------------------------------------------------
 
-host studio mac-studio studio-ts mac-studio-ts
-	HostName mac-studio.tail93f05d.ts.net
-	User omareid
-	IdentityFile ~/.ssh/id_rsa
-
-host studio-lan mac-studio-lan
-	HostName mac-studio.local
-	User omareid
-	IdentityFile ~/.ssh/id_rsa
+# The host blocks for these machines live outside the repo, in the iCloud folder for
+# local-only workspace files (ssh-hosts.conf). See the Include at the top of this file.

@@ -10,3 +10,5 @@ export NVM_DIR="/usr/local/bin/nvm"
 
 # Added by swiftly
 . "/Users/omareid/.swiftly/env.sh"
+
+source ~/.env
