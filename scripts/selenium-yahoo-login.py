@@ -48,7 +48,7 @@ emailelem = wait.until(EC.presence_of_element_located((By.ID,'login-username')))
 personal_email = os.environ.get("PERSONAL_EMAIL")
 if not personal_email:
 	driver.quit()
-	raise SystemExit("ev=personal_email_missing msg=\"set PERSONAL_EMAIL in ~/.config/workspace/local.sh\"")
+	raise SystemExit("ev=personal_email_missing msg=\"set PERSONAL_EMAIL in local.sh in WORKSPACE_LOCAL_DIR\"")
 emailelem.send_keys(personal_email)
 wait.until(EC.element_to_be_clickable((By.ID,'login-signin')))
 emailelem.submit()

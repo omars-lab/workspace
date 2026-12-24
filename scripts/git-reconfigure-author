@@ -11,4 +11,4 @@ find ${REPO} -name '.git' -type d -print0 \
     | xargs -I __ -0 git -C "__" config user.name "Omar Eid"
 
 find ${REPO} -name '.git' -type d -print0 \
-    | xargs -I __ -0 git -C "__" config user.email "${PERSONAL_EMAIL:?set PERSONAL_EMAIL in ~/.config/workspace/local.sh}"
+    | xargs -I __ -0 git -C "__" config user.email "${PERSONAL_EMAIL:?set PERSONAL_EMAIL in local.sh in WORKSPACE_LOCAL_DIR}"
