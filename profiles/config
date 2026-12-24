@@ -56,6 +56,16 @@ host genai-server
 # those two aliases point at — which is why they are the ones that move.
 # ------------------------------------------------------------------
 
+host mini-lan mac-mini-lan
+	HostName Omars-Mac-mini-2.local
+	User omareid
+	IdentityFile ~/.ssh/id_rsa
+
+host mini mac-mini
+	HostName omars-mac-mini.tail93f05d.ts.net
+	User omareid
+	IdentityFile ~/.ssh/id_rsa
+
 host studio mac-studio studio-ts mac-studio-ts
 	HostName mac-studio.tail93f05d.ts.net
 	User omareid

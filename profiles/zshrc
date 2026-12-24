@@ -315,7 +315,9 @@ _loader_msg "done" "🐳" "Loading Docker completions"
 # Getting all the nix stuff loaded!
 # . /Users/$(whoami)/.nix-profile/etc/profile.d/nix.sh
 
-export CLAUDE_CODE_DISABLE_1M_CONTEXT=1
+# CLAUDE_CODE_DISABLE_1M_CONTEXT=1 used to be exported here (no reason recorded). It
+# held Opus to 200k while settings.json asks for a 400k auto-compact window, so it was
+# removed on 2026-12-02. ~/.claude/scripts/check-claude-config.py flags it if it returns.
 
 # >>> scripts configuration >>>
 # Every path below is $HOME-relative and existence-guarded, because this block
