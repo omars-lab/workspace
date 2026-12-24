@@ -97,9 +97,12 @@ options.add_argument("user-data-dir=selenium")
 driver = webdriver.Chrome(options=options)
 
 # Which senders go to which Yahoo folder. The list is personal, so it lives outside the
-# repo: ~/.config/yahoo-mail-rules.json, or the path in YAHOO_MAIL_RULES. Its shape is
+# repo: yahoo-mail-rules.json in WORKSPACE_LOCAL_DIR (the iCloud folder for local-only files),
+# or the path in YAHOO_MAIL_RULES. Its shape is
 # {"<folder>": [["<sender>", ...], ...]}; each inner list is one search.
-rules_path = os.path.expanduser(os.environ.get("YAHOO_MAIL_RULES", "~/.config/yahoo-mail-rules.json"))
+local_dir = os.environ.get("WORKSPACE_LOCAL_DIR", os.path.expanduser(
+	"~/Library/Mobile Documents/com~apple~CloudDocs/CloudDesktop/data/workspace"))
+rules_path = os.path.expanduser(os.environ.get("YAHOO_MAIL_RULES", os.path.join(local_dir, "yahoo-mail-rules.json")))
 if not os.path.exists(rules_path):
 	driver.quit()
 	raise SystemExit(f"ev=rules_missing path={rules_path} msg=\"create it; see the comment above\"")

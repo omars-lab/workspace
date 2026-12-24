@@ -3,7 +3,7 @@
 # https://docs.github.com/en/github/using-git/changing-author-info
 
 export OLD_EMAIL="oeid@cognitivescale.com"
-export CORRECT_EMAIL="${PERSONAL_EMAIL:?set PERSONAL_EMAIL in ~/.config/workspace/local.sh}"
+export CORRECT_EMAIL="${PERSONAL_EMAIL:?set PERSONAL_EMAIL in local.sh in WORKSPACE_LOCAL_DIR}"
 export CORRECT_NAME="Omar Eid"
 
 FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch --env-filter '
