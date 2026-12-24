@@ -90,3 +90,10 @@ zsh_history
 # Local-only Claude settings
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Local-only skill folders: Anthropic skills the Claude app syncs here (its license, not ours),
+# a third-party skill copied in whole, the skill trash, and backup copies.
+.claude/skills/synced/
+.claude/skills/hallmark/
+.claude/skills/.trash/
+*.bak-[0-9]*
