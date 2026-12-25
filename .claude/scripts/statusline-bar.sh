@@ -23,6 +23,7 @@ case "$COLOR" in
 esac
 
 input=$(cat)
+(printf '%s' "$input" | lametric statusline-record >/dev/null 2>&1 &)  # claude-clock
 
 # Extract model, directory, and cwd
 model=$(echo "$input" | jq -r '.model.display_name // .model.id // "?"')
