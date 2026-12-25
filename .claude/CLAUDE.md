@@ -152,7 +152,7 @@ figure out what extra tooling can be created to get the necessary context that I
 able to interpret". This came after I declined to open the Google Maps links he left on the
 decisions page. A short link's redirect turned out to hold the place's id.)
 
-- **Spend is not the gate; ROI is.** Low-spend, high-ROI work (a few documents, a few cents of API) is pre-approved: do it and show the result, don't ask or offer it. Rank by ROI alone, never cost, spending what the task needs; a huge run needs its size stated first, and only a user-set method limit, like "no full-corpus sweep", is off the table. Details: ~/.claude/tenets/spend-is-not-the-gate-roi-is.md
+- **Spend where it pays back, and do it efficiently.** Run what you can justify, without asking: it teaches something we will act on, clearly improves the work, or saves more later than it costs. Take the cheapest way that does the job well: main session and scripts first, few or no agents, and stop a run that no longer pays back. Rank work by ROI, never by cost. State a large run's size, then go on; a user-set method limit, like "no full-corpus sweep", still holds. Details: ~/.claude/tenets/spend-is-not-the-gate-roi-is.md
 
 ## Don't waste runs
 
