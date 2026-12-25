@@ -44,6 +44,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "lametric event start",
+            "async": true,
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PermissionRequest": [
@@ -80,6 +90,17 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "permission_prompt|idle_prompt|agent_needs_input",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "lametric event notification",
+            "async": true,
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [
@@ -88,6 +109,16 @@
           {
             "type": "command",
             "command": "\"/opt/homebrew/opt/claude-cache-nudge/bin/claude-cache-nudge\" hook",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "lametric event stop",
+            "async": true,
             "timeout": 5
           }
         ]
@@ -102,6 +133,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "lametric event prompt",
+            "async": true,
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -110,6 +151,16 @@
           {
             "type": "command",
             "command": "\"/opt/homebrew/opt/claude-cache-nudge/bin/claude-cache-nudge\" hook",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "lametric event end",
+            "async": true,
             "timeout": 5
           }
         ]
