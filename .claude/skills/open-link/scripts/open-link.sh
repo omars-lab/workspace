@@ -2,6 +2,7 @@
 # Open each link in the browser Omar uses for that site. Prints one line per link.
 #
 #   github.com, gist.github.com              -> Firefox, Personal profile
+#   developer.lametric.com                   -> Firefox, Personal profile (its Tampermonkey helper)
 #   shopify, cloudflare, supabase dashboards -> Google Chrome
 #   anything else                            -> the Mac's default browser
 #
@@ -25,7 +26,7 @@ ff_profile_dir() {
 for url in "$@"; do
   host="$(printf '%s' "$url" | sed -E 's#^[a-z]+://##; s#[/?].*##; s#:.*##' | tr 'A-Z' 'a-z')"
   case "$host" in
-    github.com|*.github.com)
+    github.com|*.github.com|developer.lametric.com)
       dir="$(ff_profile_dir)"
       if [ -n "$dir" ]; then
         "$FF_BIN" --profile "$dir" --new-tab "$url" >/dev/null 2>&1 &
