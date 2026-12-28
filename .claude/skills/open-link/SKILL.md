@@ -18,6 +18,7 @@ Run: `~/.claude/skills/open-link/scripts/open-link.sh <url> [<url> ...]`
 | Site | Browser |
 |---|---|
 | github.com (PRs, issues, gists) | Firefox, **Personal** profile (found by name in Firefox's profile list, so a renamed folder still works) |
+| developer.lametric.com | Firefox, **Personal** profile: claude-clock's Tampermonkey helper is installed there (2026-12-27) |
 | Shopify admin and stores, Cloudflare, Supabase | Google Chrome |
 | Anything else | Default browser |
 
