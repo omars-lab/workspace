@@ -7,12 +7,35 @@ per answer and, with --by-label, the mean per label and prompt.
 
   scripts/score-extraction.py <answer.json>... [--by-label] [--rules prompts/keys-rules.json]
   scripts/score-extraction.py "$TUNING_DATA"/*/*-kg-extract*-r*.json --by-label
+  scripts/score-extraction.py --log <answer.json>...   # also append one line per label to records/bench-log.jsonl
   scripts/score-extraction.py --test
+
+--log writes facts found and made up, summed over the prompts (each prompt's mean first), so the
+benchmark page can show quality beside speed. A label already logged from the same folders is skipped.
 """
 import json, os, re, sys, statistics, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES = os.path.join(HERE, "..", "prompts", "keys-rules.json")
+LOG = os.path.join(HERE, "..", "records", "bench-log.jsonl")
+
+
+def log_lines(scored):
+    """scored: (label, model, prompt, run folder, score, model_used). One summary per label + model."""
+    groups = collections.defaultdict(list)
+    for row in scored:
+        groups[(row[0], row[1])].append(row)
+    out = []
+    for (label, model), rows in sorted(groups.items(), key=lambda k: tuple(map(str, k[0]))):
+        by = collections.defaultdict(list)
+        for r in rows:
+            by[r[2]].append(r[4])
+        mean = lambda k: round(sum(statistics.mean(s[k] for s in ss) for ss in by.values()), 2)
+        folders = sorted({r[3] for r in rows})
+        out.append({"extraction": label, "model": model, "model_used": next((r[5] for r in rows if r[5]), None),
+                    "facts_found": mean("found"), "facts_of": sum(ss[0]["of"] for ss in by.values()), "made_up": mean("made_up"),
+                    "prompts": sorted(by), "answers": len(rows), "out_dirs": folders, "ts": folders[-1][:18]})
+    return out
 
 
 def parse(content):
@@ -65,7 +88,7 @@ def main(argv):
     rules_path = RULES
     if "--rules" in argv:
         i = argv.index("--rules"); rules_path = argv[i + 1]; del argv[i:i + 2]
-    by_label = "--by-label" in argv
+    by_label, to_log, scored = "--by-label" in argv, "--log" in argv, []
     files = [a for a in argv if not a.startswith("--")]
     if not files:
         raise SystemExit(__doc__)
@@ -81,6 +104,7 @@ def main(argv):
         print("\t".join(map(str, [os.path.basename(f), d.get("label"), pf, s["found"], s["of"], s["made_up"],
                                   s["json"] and not s["fence"], s["ids"], "; ".join(s["missed"]), "; ".join(s["wrong"])])))
         groups[(d.get("label"), d.get("model"), pf)].append(s)
+        scored.append((d.get("label"), d.get("model"), pf, os.path.basename(os.path.dirname(os.path.abspath(f))), s, (d.get("metrics") or {}).get("model_used")))
     if by_label:
         print("\nlabel\tmodel\tprompt\tanswers\tfacts_found_mean\tof\tmade_up_mean\tbare_json_share\tids_share")
         for (lab, model, pf), ss in sorted(groups.items(), key=lambda k: tuple(map(str, k[0]))):
@@ -88,6 +112,12 @@ def main(argv):
                                       round(statistics.mean(x["made_up"] for x in ss), 2),
                                       round(sum(x["json"] and not x["fence"] for x in ss) / len(ss), 2),
                                       round(sum(x["ids"] for x in ss) / len(ss), 2)])))
+    if to_log:
+        have = {(d["extraction"], d["model"], tuple(d["out_dirs"])) for d in map(json.loads, open(LOG)) if "extraction" in d}
+        new = [l for l in log_lines(scored) if (l["extraction"], l["model"], tuple(l["out_dirs"])) not in have]
+        with open(LOG, "a") as fh:
+            fh.writelines(json.dumps(l) + "\n" for l in new)
+        print(f"ev=logged lines={len(new)}", file=sys.stderr)
 
 
 def test():
@@ -106,6 +136,9 @@ def test():
         ("Ashford Market is not the town Ashford", "Brightwater is in Ashford" in score({"prompt_file": "kg-extract-3.md", "content": json.dumps({"entities": [{"id": "b", "name": "Brightwater"}, {"id": "m", "name": "Ashford Market"}], "relations": [{"from": "b", "to": "m", "type": "located_in"}]})}, rules)["missed"]),
         ("not JSON scores zero", score({"prompt_file": "kg-extract.md", "content": "sorry"}, rules)["found"] == 0),
     ]
+    mk = lambda f, m: {"found": f, "of": 8, "made_up": m}
+    line = log_lines([("x", "m", "p1", "d1", mk(6, 0), None), ("x", "m", "p1", "d1", mk(8, 1), None), ("x", "m", "p2", "d2", mk(5, 0), "claude-x")])[0]
+    checks.append(("a logged line sums each prompt's mean", (line["facts_found"], line["facts_of"], line["made_up"], line["model_used"]) == (12, 16, 0.5, "claude-x")))
     bad = 0
     for name, ok in checks:
         print(("ok   " if ok else "FAIL ") + name); bad += not ok

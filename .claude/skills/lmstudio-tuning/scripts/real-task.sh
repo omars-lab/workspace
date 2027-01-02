@@ -58,6 +58,8 @@ s = {"task": task, "mode": mode, "model": model, "passed": passed, "tests_untouc
      "base_url": base or None, "label": label or None, "effort": __import__("os").environ.get("BENCH_EFFORT"),
      "turns": d.get("num_turns"), "wall_s": int(wall), "is_error": d.get("is_error"),
      "cost_usd": d.get("total_cost_usd") if mode == "claude" else 0,
+     # which model really answered: "haiku" means a different model after each Claude release
+     "model_used": ",".join((d.get("modelUsage") or {}).keys()) or None,
      "ts": datetime.datetime.now().isoformat(timespec="seconds")}
 print("SUMMARY " + json.dumps(s)); open(log, "a").write(json.dumps(s) + "\n")
 PY
