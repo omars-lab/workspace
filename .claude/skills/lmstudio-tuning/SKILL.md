@@ -6,7 +6,7 @@ description: Tune LM Studio on the Mac Studio (M3 Ultra, 96 GB) to balance speed
 # LM Studio tuning loop (mac-studio)
 
 Goal: pick and configure local models with **measured numbers on our hardware**, not blog
-claims. The loop is *inspect → research → hypothesize → A/B → decide → record*. For a whole
+claims. The loop is *inspect → research → hypothesize → A/B → decide → record → check for gaps* (section 7). For a whole
 new model generation (e.g. Qwen3.x → Qwen4) and the comparison with stock Claude, follow section 6.
 
 Past decisions live in `records/`. Launch path + CCR isolation: **claude-studio-launch**.
@@ -17,7 +17,7 @@ Model *discovery* for the knowledge pipeline: **knowledge-manager:model-select**
 | | |
 |---|---|
 | Studio | M3 Ultra, 96 GB unified; ssh `mac-studio`; API `http://192.168.1.131:1234` |
-| LM Studio | 0.4.29 (2026-12-07); engines llama.cpp-Metal 2.83.0 (GGUF) + MLX 1.15.2 (MLX), chosen by model format |
+| Engines and kept models now | `studio-baseline.json`, written by `scripts/self-check.py --update`. Never copy a version into this file: it was wrong within a month. An engine change there means today's setup needs a re-measure before any comparison |
 | `lms` | `/Applications/LM Studio.app/Contents/Resources/app/.webpack/lms` |
 | Kept models | `automation-hub/scripts/lmstudio/models.conf`: chat `qwen3.6-35b-a3b-mtp` (131072 ctx, parallel 4), embeddings `text-embedding-qwen3-embedding-8b` (8192). Their estimates must stay under the GPU cap (`gpu-wired-limit.sh`, 48 GiB) |
 | RAM rule | wired memory ≤ 72 GiB, checked by the warm job before every load (`WARM_MAX_WIRED_GIB`); the kept models are ~36 GiB wired |
@@ -28,6 +28,9 @@ Apple Silicon is memory-bandwidth-bound: **MoE models** (35B-A3B, 30B-A3B) decod
 small-model speed at large-model quality, which is why they are our defaults.
 
 ## 1. Inspect (always first, read-only)
+
+Run `scripts/self-check.py`: it compares the Studio with `studio-baseline.json` and lists stale facts,
+missing files and overdue memory notes. The commands below are for looking closer.
 
 ```bash
 LMS="'/Applications/LM Studio.app/Contents/Resources/app/.webpack/lms'"
@@ -248,6 +251,27 @@ model out come first.
    `automation-hub/scripts/lmstudio/models.conf` (GGUF only) plus the CCR default; keep the old model on disk until a week of real
    sessions has passed.
 
+## 7. Close the round: gaps, stale facts, memory
+
+Every round ends here, also one that changes nothing.
+
+1. **Put the numbers on the page.** Score extraction runs with `score-extraction.py --log`, then run
+   `make bench-collect` in automation-hub and look at the page (http://benchmarks.localhost). A label it
+   reports as unplaced gets a line in `benchmarks/setups.json`. Its last section lists what the
+   numbers don't cover: that is the next round's work.
+2. **Save the new baseline:** `scripts/self-check.py --update`, only after today's setup was
+   re-measured on those engines.
+3. **Run `scripts/self-check.py` again** and fix each line it prints, in the skill, the setup files or
+   the memory folder.
+4. **Ask what the script can't.** Do the tests still separate the models? When every setup passes a
+   task, it measures speed only: add a harder one. Did a gotcha below stop being true on the new
+   engine? Re-test or date it. Did a step in this file fail or need a workaround? Correct the step.
+   Has Claude moved on? Re-run `claude-ref.sh` when `model_used` shows an older version than the alias
+   gives today.
+5. **Memory:** update the note this round overtakes, delete what is wrong, and give every open question
+   a `review_by: YYYY-MM-DD`. A trial needs its end date and the evidence that will settle it written
+   down when it starts.
+
 ## Scripts — when to use each
 
 | Script | What it does | When | Command |
@@ -259,7 +283,8 @@ model out come first.
 | `real-task.sh` | one real coding task in a fresh copy of `prompts/realtask-<task>/` (`REALTASK=invoice` one-file bug, the default; `csvreport` bugs across two files; `schedule` a missing function), on stock Claude, the local model via CCR, or Claude Code straight at a server's `/v1/messages`; reports passed, tests untouched, turns, wall s (a failed run is recorded, not dropped) | the real-task step in section 6; checking a server works with Claude Code | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` / `BENCH_EFFORT=low scripts/real-task.sh direct <model> http://192.168.1.131:8089` |
 | `compare-setup.sh` | one setup (server + model) measured the same way: writing speed, a ~40K-token prompt read fresh and again with a new question, four requests at once | comparing servers (LM Studio vs llama-server vs ...) or engines | `scripts/compare-setup.sh <base-url> <model> <label> <long-prompt.md>` |
 | `run-dir.sh` | makes one folder per run for saved answers, outside git: iCloud `CloudDesktop/data/tuning/<UTC time>-<label>/` (or `TUNING_DATA`); summaries in `bench-log.jsonl` name it as `out_dir` | the other scripts call it; source it to save answers from `bench.sh` | `BENCH_OUT="$(. scripts/run-dir.sh; tuning_run_dir <label>)" scripts/bench.sh …` |
-| `score-extraction.py` | scores saved kg-extract answers against `prompts/keys-rules.json` (the machine form of `keys.md`): facts found, made-up facts, bare JSON, ids; `--by-label` gives means per run | comparing quality across setups or models without scoring by eye; `--test` checks the scorer | `scripts/score-extraction.py "$TUNING_DATA"/*/*.json --by-label` |
+| `self-check.py` | what has gone stale: Studio versions against `studio-baseline.json`, files the three skills name, memory notes (dead links, past `review_by`, open with no date), age of the shortlist and the decision | first and last in every round (sections 1 and 7) | `scripts/self-check.py [--update] [--no-studio]`; `--test` |
+| `score-extraction.py` | scores saved kg-extract answers against `prompts/keys-rules.json` (the machine form of `keys.md`): facts found, made-up facts, bare JSON, ids; `--by-label` gives means per run; `--log` adds them to `bench-log.jsonl`, which the benchmark page reads | comparing quality across setups or models without scoring by eye; `--test` checks the scorer | `scripts/score-extraction.py "$TUNING_DATA"/*/*.json --by-label` |
 | `list-relations.sh` | prints each extraction answer's edges by name, flags code fences and names-not-ids | scoring extraction runs against `prompts/keys.md` | `scripts/list-relations.sh "$TUNING_DATA"/<run folder>/*-kg-extract-3-r*.json` |
 | `claude-ref.sh` | same prompt through stock Claude, answers saved for scoring | the Claude comparison in section 6 | `scripts/claude-ref.sh sonnet 3 prompts/agent-turn.md` |
 
