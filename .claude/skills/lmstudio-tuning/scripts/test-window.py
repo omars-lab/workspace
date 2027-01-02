@@ -78,6 +78,7 @@ def preflight(conf, setups):
 KEEPER = r"""cd ~/.omlx-window || exit 1
 LMS="${LMS:-/Applications/LM Studio.app/Contents/Resources/app/.webpack/lms}"; WAIT="${WAIT:-6}"; me=gui/$(id -u)
 say() { echo "$(date -u +%FT%TZ) pid=$$ ev=$*" >> keeper.log; }
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }   # lms can hang
 restore() {
   say restore_start
   p=$(cat pid 2>/dev/null)
@@ -87,10 +88,10 @@ restore() {
     if kill -0 "$p" 2>/dev/null; then say error msg=test_server_will_not_stop; return 1; fi
   fi
   if lsof -nP -ti tcp:PORT -sTCP:LISTEN >/dev/null; then say error msg=port_PORT_still_in_use; return 1; fi
-  "$LMS" server start --port 1234 --bind 0.0.0.0 >/dev/null 2>&1
+  limit 60 "$LMS" server start --port 1234 --bind 0.0.0.0 >/dev/null 2>&1
   for j in $(cat jobs); do launchctl print "$me/$j" >/dev/null 2>&1 || launchctl bootstrap "$me" ~/Library/LaunchAgents/$j.plist; done
   for _ in $(seq 1 40); do
-    up=$("$LMS" ps --json 2>/dev/null)
+    up=$(limit 30 "$LMS" ps --json 2>/dev/null)
     case "$up" in *qwen3.6-35b-a3b-mtp*) case "$up" in *embedding*)
       for j in $(cat jobs); do launchctl print "$me/$j" >/dev/null 2>&1 || { say error msg=job_not_back job=$j; return 1; }; done; return 0 ;; esac ;; esac
     launchctl kickstart "$me/WARMJOB" 2>/dev/null; sleep "$WAIT"
@@ -98,7 +99,7 @@ restore() {
   say error msg=kept_models_not_loaded; return 1
 }
 while [ -e active ]; do
-  if [ ! -e beat ] || [ $(( $(date +%s) - $(stat -f %m beat) )) -gt 600 ]; then
+  if [ ! -e beat ] || [ $(( $(date +%s) - $(stat -f %m beat 2>/dev/null || echo 0) )) -gt 600 ]; then
     if restore; then rm -f active pid; say restore_ok; else sleep "$((WAIT * 10))"; fi
   fi
   sleep 2
@@ -284,15 +285,15 @@ def main():
     a.long = os.path.abspath(a.long)
     subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())])
     for sig in (signal.SIGTERM, signal.SIGHUP): signal.signal(sig, lambda *x: sys.exit(143))
-    beat, back = Beat(), False
+    beat, back, paused = Beat(), True, False
     failed = []
     try:
-        wait_quiet(); beat.start(); pause()
+        wait_quiet(); paused = True; beat.start(); pause()
         for s in [x for x in setups if x["server"] == "lmstudio"]:
             base = f"http://{IP}:1234"; gate(base, "", s); measure(base, "", s, a, beat)
         rest = [x for x in setups if x["server"] == "omlx"]
         if rest:
-            ssh(f"{LMS} unload --all; {LMS} server stop"); key = router_key("omlx")
+            ssh(f"[ -e ~/.omlx-window/active ] || {{ echo 'the Studio already restored itself' >&2; exit 1; }}; {LMS} unload --all; {LMS} server stop"); key = router_key("omlx")
         for s in rest:
             try:
                 log("setup_start", setup=s["id"]); assert_empty(); base = serve(conf, s, key); gate(base, key, s); measure(base, key, s, a, beat)
@@ -302,7 +303,8 @@ def main():
             finally:
                 stop_omlx(); time.sleep(5); log("setup_end", setup=s["id"], wired_gib=ssh(WIRED))
     finally:
-        back = restore(beat)
+        if paused: back = restore(beat)
+        else: log("nothing_changed", msg="stopped before the pause, so there is nothing to restore")
     log("window_done", failed=",".join(failed) or "none", studio_restored=back)
     return 0 if back and not failed else 1
 
