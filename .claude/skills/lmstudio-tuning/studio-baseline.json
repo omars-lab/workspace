@@ -1,0 +1,14 @@
+{
+  "_what": "What the Studio had when it was last checked. Written by scripts/self-check.py --update; the skill text points here instead of repeating versions. A speed record older than an engine change here needs a re-measure.",
+  "checked": "2027-01-02",
+  "lmstudio_engines": [
+    "llama.cpp-mac-arm64-apple-metal-advsimd@2.90.0",
+    "mlx-llm-mac-arm64-apple-metal-advsimd@1.16.1"
+  ],
+  "kept_models": [
+    "qwen3.6-35b-a3b-mtp",
+    "text-embedding-qwen3-embedding-8b"
+  ],
+  "llama_cpp": "b13056",
+  "omlx": "0.8.5"
+}

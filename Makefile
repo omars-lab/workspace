@@ -49,11 +49,20 @@ install-hooks: ## Switch on the committed git hooks in .githooks (run once after
 pre-commit: ## What the pre-commit hook runs: the shared secret scan of what is about to be committed
 	@sh .githooks/secret-scan
 
-pre-push: ## What the pre-push hook runs: nothing yet (this repo has no test suite)
-	@echo "no tests yet: add the test command to the pre-push target"
+pre-push: model-skills-test ## What the pre-push hook runs
+
+model-skills-test: ## Self-tests of the local-model skills' scripts (no network, no Studio)
+	@python3 .claude/skills/local-model-discovery/scripts/discover.py --test
+	@python3 .claude/skills/lmstudio-tuning/scripts/self-check.py --test
+	@python3 .claude/skills/lmstudio-tuning/scripts/score-extraction.py --test
+	@.claude/skills/lmstudio-tuning/scripts/real-task.sh --test
+	@.claude/skills/lmstudio-tuning/scripts/test-window.py --test
+
+model-skills-check: ## What is stale in the local-model skills and their memory notes (reads the Studio)
+	@python3 .claude/skills/lmstudio-tuning/scripts/self-check.py
 
 secret-scan: ## Scan the whole git history for secrets (values are hidden in the output)
 	@command -v gitleaks >/dev/null 2>&1 || { echo "gitleaks is not installed: brew install gitleaks"; exit 1; }
 	@gitleaks git --redact --no-banner
 
-.PHONY: install-hooks pre-commit pre-push secret-scan
+.PHONY: install-hooks pre-commit pre-push secret-scan model-skills-test model-skills-check

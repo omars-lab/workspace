@@ -324,3 +324,10 @@ GPU cap), then add it to the provider `models` here.
 - [Run Claude Code Locally on Apple Silicon (LM Studio + LiteLLM)](https://todatabeyond.substack.com/p/run-claude-code-locally-on-apple)
 - [Claude Code With Local LLM: Ollama, LM Studio & Llama.cpp](https://jonathansblog.co.uk/using-claude-code-with-local-llm-models-the-complete-guide)
 - [Best Open-Source Coding Model 2026 (Morph)](https://www.morphllm.com/best-open-source-coding-model-2026)
+
+## Before you finish: check for stale facts
+
+After a change to a setup, the router or the launcher, run
+`../lmstudio-tuning/scripts/self-check.py`. It checks that the files and programs in `setups/` exist on
+the Studio, that the paths these skills name are real, and that no memory note about them is overdue.
+Fix what it lists, and correct any step here that did not work as written.

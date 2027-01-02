@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # compare-setup.sh — measure one serving setup (a server + a loaded model) the same way every time,
-# so different servers (LM Studio, llama-server, ...) can be compared. Thinking is asked off.
+# so different servers (LM Studio, llama-server, ...) can be compared. Thinking is asked off,
+# unless BENCH_EXTRA gives another level (e.g. '{"reasoning_effort":"low"}').
 #
 #   scripts/compare-setup.sh <base-url> <model> <label> <long-prompt.md>
 #   e.g. scripts/compare-setup.sh http://192.168.1.131:8089 qwen3.6 serving-C-llama-b13056 /path/long.md
@@ -22,7 +23,9 @@ BASE="${1:?base-url}"; MODEL="${2:?model}"; LABEL="${3:?label}"; LONG="${4:?long
 HERE="$(cd "$(dirname "$0")" && pwd)"; P="$HERE/../prompts"; LOG="$HERE/../records/bench-log.jsonl"
 [ -f "$LONG" ] || { echo "ev=error msg=\"no long prompt at $LONG; build it with make-long-context.sh\"" >&2; exit 2; }
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-export LMS_URL="$BASE" BENCH_LABEL="$LABEL" BENCH_EXTRA='{"reasoning_effort":"none"}' BENCH_OUT="${BENCH_OUT:-$(. "$HERE/run-dir.sh"; tuning_run_dir "$LABEL")}"
+# thinking off unless the caller says otherwise (a model that cannot stop thinking is measured at "low")
+NOTHINK='{"reasoning_effort":"none"}'
+export LMS_URL="$BASE" BENCH_LABEL="$LABEL" BENCH_EXTRA="${BENCH_EXTRA:-$NOTHINK}" BENCH_OUT="${BENCH_OUT:-$(. "$HERE/run-dir.sh"; tuning_run_dir "$LABEL")}"
 grep -q "===== question =====" "$LONG" || { echo "ev=error msg=\"long prompt has no '===== question =====' line\"" >&2; exit 2; }
 sed '/===== question =====/q' "$LONG" > "$TMP/variant.md"
 printf '\nUsing only the documents above: which day of the week is the server cupboard cleaned? Answer in one word.\n' >> "$TMP/variant.md"

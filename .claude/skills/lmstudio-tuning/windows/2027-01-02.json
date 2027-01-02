@@ -1,0 +1,13 @@
+{
+  "_what": "January 2027 round: does Muse Glimmer 1.5 or Mistral 5 Nano beat Qwen 3.6 and Qwen4, and does a little thinking (low) fix Qwen4's coding? Settings are each model card's own.",
+  "omlx": "0.8.9",
+  "setups": [
+    {"id": "qwen36-lmstudio-2.90", "server": "lmstudio", "model": "qwen3.6-35b-a3b-mtp", "bench_effort": "none", "task_efforts": ["none"]},
+    {"id": "qwen4-6bit-omlx-0.8.9", "server": "omlx", "model": "qwen4-35b-a3b-6bit", "dir": "Qwen4-35B-A3B-6bit", "draft": "Qwen4-35B-A3B-DFlash2",
+     "settings": {"temperature": 1.0, "top_p": 0.95, "top_k": 20}, "bench_effort": "none", "task_efforts": ["none", "low"]},
+    {"id": "muse-glimmer-1.5-omlx-0.8.9", "server": "omlx", "model": "muse-glimmer-1.5-30b", "dir": "Muse-Glimmer-1.5-30B-oQ4e", "draft": "Muse-Glimmer-1.5-30B-assistant",
+     "settings": {"temperature": 1.0, "top_p": 0.95, "top_k": 64}, "bench_effort": "low", "task_efforts": ["high"]},
+    {"id": "mistral-5-nano-omlx-0.8.9", "server": "omlx", "model": "mistral-5-nano-95b", "dir": "NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp",
+     "settings": {"temperature": 1.0, "top_p": 1.0, "min_p": 0.005, "mtp_enabled": true}, "bench_effort": "low", "task_efforts": ["high"]}
+  ]
+}

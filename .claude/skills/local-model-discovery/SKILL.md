@@ -18,13 +18,18 @@ in `lmstudio-tuning/records/`.
 
 | Script | What it does | When to use | Command |
 |---|---|---|---|
-| `scripts/discover.py` | Recent text models from the vendors' own Hugging Face orgs: size, largest bit size that fits, speed class (mixture of experts with few active parameters is fast), tested before or not, ready builds from lmstudio-community, ggml-org, mlx-community and unsloth. Also installed llama.cpp and oMLX against their latest releases. Ranked Markdown | Step 1, every run | `scripts/discover.py [--days 60] [--top 15] [--budget-gb 60] [--min-b 14] [--vendors Qwen google …]`; `--test` for self-tests |
+| `scripts/discover.py` | Recent text models from the vendors' own Hugging Face orgs, plus whatever is trending there from labs we don't list: size, largest bit size that fits, speed class (mixture of experts with few active parameters is fast), tested before or not, ready builds from lmstudio-community, ggml-org, mlx-community and unsloth. Also the installed engines against their latest releases. Ranked Markdown, then **every recent model it left out and why**, and the gaps in its own search | Step 1, every run | `scripts/discover.py [--days 60] [--top 15] [--budget-gb 60] [--min-b 14] [--vendors Qwen google …] [--trending 200]`; `--test` for self-tests |
+| `../lmstudio-tuning/scripts/self-check.py` | Finds stale facts: engine versions, missing files, overdue memory notes, an old shortlist | Steps 1 and 7 | `self-check.py [--no-studio] [--update]` |
 | `../lmstudio-tuning/scripts/find-builds.sh` | Every file and its size in a model's trusted repos | Step 3, to size the fit from real files | `find-builds.sh <name> [vendor-org]` |
 
 ## Steps
 
-1. **List.** Run `scripts/discover.py`. It prints candidates first (fits, not tested, fast, newest),
-   then the engine table. Raise `--days` after a quiet month.
+1. **List.** Run `../lmstudio-tuning/scripts/self-check.py` first, so you don't compare against a stale
+   baseline. Then run `scripts/discover.py`. It prints candidates (fits, not tested, fast, newest),
+   the engine table, the gaps in its own search, and what it left out. **Read the last two**: a model
+   you have heard of that sits under "left out" for a wrong reason is a bug in the script. Raise
+   `--days` after a quiet month. When Omar names a model, search for it by name too
+   (`https://huggingface.co/api/models?search=<name>`) and say plainly if it is API only.
 2. **Check what others measured.** For each candidate that fits, search the sources in
    `lmstudio-tuning` section 4 (coding and tool-use leaderboards, Apple-silicon reports, r/LocalLLaMA)
    with its templates. Note: agentic coding and tool-calling scores against today's model, any
@@ -40,8 +45,23 @@ in `lmstudio-tuning/records/`.
    ranked, each with why it is worth testing, what file and server to test it on, what it is
    compared against, and its risks. Engine releases that touch our servers go in the same file:
    a new llama.cpp or oMLX release is worth a speed re-test of today's setup.
-6. **Hand over.** The top pick goes to `lmstudio-tuning` section 6 (download, fit check, test
+6. **Hand over and publish.** Refresh the benchmark page, which shows this shortlist beside the measured
+   setups: `make bench-collect` in automation-hub (page: http://benchmarks.localhost, from the launcher). The top pick goes to `lmstudio-tuning` section 6 (download, fit check, test
    window). Ask Omar for the window; never take the local model offline without his go.
+
+7. **Leave the skill better than you found it.** Run `../lmstudio-tuning/scripts/self-check.py`, then
+   ask the three questions below. Fix what you can in the same branch; the rest is one backlog line
+   each. A run that changes nothing says so in the shortlist.
+   - **What did we miss, and why?** Take the models people were talking about that the script did not
+     list, and trace each one to its cause: an org not in `VENDORS`, a name `SKIP` dropped, a card
+     with no size. Fix the cause and add a self-test for it. (In January 2027 this found Meta's Muse
+     under a new org, `meta-models`, and Mistral's 95B with no size on its card.)
+   - **What did we believe that is no longer true?** Versions, prices, "no build yet", "too slow
+     on this engine". Correct the text and its date.
+   - **Which memory notes did this run overtake?** Update the note, or delete it when it is wrong. A
+     note about an open question carries `review_by: YYYY-MM-DD` under `metadata`; when the date
+     passes, find out what really happened (logs, shell history) and write that down. Silence is
+     not a decision.
 
 ## Shortlist template
 
@@ -64,6 +84,7 @@ Today's setup: <model> on <server> (current-setup.json). Bar: <facts found of 34
 
 - Don't download or load anything here; sizing comes from file lists. Downloads happen in the
   tuning loop's window.
+- Don't test a fine-tune before its base: the script lists it under "built on" from the card's `base_model`.
 - Don't trust a model card's own benchmark table alone; look for a leaderboard or a second report.
 - Don't keep a family off the list only because we tested it; a new size, file format or engine
   can change the result (6-bit Qwen4 did).
