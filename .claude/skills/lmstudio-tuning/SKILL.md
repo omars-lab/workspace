@@ -305,8 +305,10 @@ Every round ends here, also one that changes nothing.
 - **The user's own Claude Code settings leak into "stock Claude" (Jan 2027):** `--safe-mode` keeps the advisor model,
   the effort and pinned model names, so Fable helped Haiku on a task and `opus` meant 5.5. `real-task.sh` and
   `claude-ref.sh` now skip user settings. Read `model_used` in the log: more than one model means no fair reference.
-- **Thinking off costs a lot on agent work (boards, Jan 2027, not yet our own test):** Qwen4 scored 0.5% on
-  Terminal-Bench 4.1 with thinking off, 11.6% at low, 21.7% at its highest level. Our router turns it off.
+- **Thinking off costs a lot on agent work (boards, Jan 2027):** Qwen4 scored 0.5% on
+  Terminal-Bench 4.1 with thinking off, 11.6% at low, 21.7% at its highest level. Our router turns it off. Our own
+  first run agrees in part: low took one task of three from 78 to 96 of 96 checks, at over twice the time.
+- **Qwen 3.6 on LM Studio engine 2.90.0 writes 98 tok/s (Jan 2027)** against about 158 on 2.83.0. Cause not proven.
 
 - **oMLX (0.8.5, Dec 2026):** with its native kernels (prebuilt package) Qwen4 reads prompts at
   ~2,100 tok/s, twice LM Studio and llama-server; without them (source install) ~1,100. Its
