@@ -26,6 +26,8 @@ Harder coding tasks in Claude Code, hidden checks passed (seconds). One run each
   test. Measured twice, once on a quiet Studio. The engine change is the first suspect, not proven: 2.83.0 is still
   installed, so `lms runtime select` and one `compare-setup.sh` run would settle it.
 - **Qwen4 on oMLX 0.8.9 with DFlash2** writes 236 tok/s against 132 in December (0.8.5, no drafter). Both changed at once.
+  It also found fewer facts: 29.7 with 1.0 made up, against 31.3 with 0.3 in December. One scoring round each, so this
+  may be noise; score it again before or right after a switch.
 - **Low thinking helped Qwen4 on one task of three** (78 to 96 of 96) and took over twice as long overall.
 - **Muse Glimmer 1.5 passed every check**, and reads a new long prompt six times slower than Qwen4.
 - Qwen4 low and Muse differ by 3 checks of 163. With one run each that is no real difference.
