@@ -30,13 +30,14 @@ prompt = open(pf).read()
 res = []
 for i in range(runs):
     t0 = time.time()
-    cmd = ["claude", "-p", "--safe-mode", "--tools", "", "--model", model,
+    cmd = ["claude", "-p", "--safe-mode", "--setting-sources", "project", "--tools", "", "--model", model,
            "--output-format", "json", "--no-session-persistence"]
     if effort: cmd += ["--effort", effort]
     # stdin=DEVNULL: claude -p appends piped stdin to the prompt, and this script's own stdin
     # (the heredoc) leaked into the first runs on 2026-12-07 ("the pasted benchmark script ...").
     # Strip the calling session's own CLAUDE_EFFORT so "default" really is Claude's default.
-    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_EFFORT"}
+    # --setting-sources project skips the user's own settings, which pin models, effort and an advisor.
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_EFFORT", "CLAUDE_CODE_EFFORT_LEVEL", "ANTHROPIC_MODEL", "ANTHROPIC_SMALL_FAST_MODEL") and not k.startswith("ANTHROPIC_DEFAULT_")}
     p = subprocess.run(cmd + [prompt], cwd=work, capture_output=True, text=True, timeout=600,
                        stdin=subprocess.DEVNULL, env=env)
     wall = time.time() - t0
@@ -49,7 +50,7 @@ for i in range(runs):
          "cost_usd": d.get("total_cost_usd"), "model_used": ",".join((d.get("modelUsage") or {}).keys()) or model}
     fn = "%s-claude_%s-%s-r%d.json" % (datetime.datetime.now().strftime("%Y%m%dT%H%M%S"), re.sub(r"[^A-Za-z0-9.-]+", "_", model),
                                        os.path.basename(pf).rsplit(".", 1)[0], i + 1)
-    json.dump({"model": "claude:" + model, "label": label, "prompt_file": pf, "metrics": r,
+    json.dump({"model": "claude:" + model, "label": label, "effort": effort or "default", "prompt_file": pf, "metrics": r,
                "content": d.get("result", ""), "reasoning": "", "tool_calls": []}, open(os.path.join(outdir, fn), "w"), indent=1)
     r["out"] = fn
     print(json.dumps(r)); res.append(r)

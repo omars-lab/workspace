@@ -56,6 +56,7 @@ model-skills-test: ## Self-tests of the local-model skills' scripts (no network,
 	@python3 .claude/skills/lmstudio-tuning/scripts/self-check.py --test
 	@python3 .claude/skills/lmstudio-tuning/scripts/score-extraction.py --test
 	@.claude/skills/lmstudio-tuning/scripts/real-task.sh --test
+	@.claude/skills/lmstudio-tuning/scripts/test-window.py --test
 
 model-skills-check: ## What is stale in the local-model skills and their memory notes (reads the Studio)
 	@python3 .claude/skills/lmstudio-tuning/scripts/self-check.py

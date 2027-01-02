@@ -21,18 +21,18 @@ LOG = os.path.join(HERE, "..", "records", "bench-log.jsonl")
 
 
 def log_lines(scored):
-    """scored: (label, model, prompt, run folder, score, model_used). One summary per label + model."""
+    """scored: (label, model, prompt, run folder, score, model_used, effort). One summary per label + model + effort."""
     groups = collections.defaultdict(list)
     for row in scored:
-        groups[(row[0], row[1])].append(row)
+        groups[(row[0], row[1], row[6] if len(row) > 6 else None)].append(row)
     out = []
-    for (label, model), rows in sorted(groups.items(), key=lambda k: tuple(map(str, k[0]))):
+    for (label, model, effort), rows in sorted(groups.items(), key=lambda k: tuple(map(str, k[0]))):
         by = collections.defaultdict(list)
         for r in rows:
             by[r[2]].append(r[4])
         mean = lambda k: round(sum(statistics.mean(s[k] for s in ss) for ss in by.values()), 2)
         folders = sorted({r[3] for r in rows})
-        out.append({"extraction": label, "model": model, "model_used": next((r[5] for r in rows if r[5]), None),
+        out.append({"extraction": label, "model": model, "effort": effort, "model_used": next((r[5] for r in rows if r[5]), None),
                     "facts_found": mean("found"), "facts_of": sum(ss[0]["of"] for ss in by.values()), "made_up": mean("made_up"),
                     "prompts": sorted(by), "answers": len(rows), "out_dirs": folders, "ts": folders[-1][:18]})
     return out
@@ -104,7 +104,7 @@ def main(argv):
         print("\t".join(map(str, [os.path.basename(f), d.get("label"), pf, s["found"], s["of"], s["made_up"],
                                   s["json"] and not s["fence"], s["ids"], "; ".join(s["missed"]), "; ".join(s["wrong"])])))
         groups[(d.get("label"), d.get("model"), pf)].append(s)
-        scored.append((d.get("label"), d.get("model"), pf, os.path.basename(os.path.dirname(os.path.abspath(f))), s, (d.get("metrics") or {}).get("model_used")))
+        scored.append((d.get("label"), d.get("model"), pf, os.path.basename(os.path.dirname(os.path.abspath(f))), s, (d.get("metrics") or {}).get("model_used"), d.get("effort")))
     if by_label:
         print("\nlabel\tmodel\tprompt\tanswers\tfacts_found_mean\tof\tmade_up_mean\tbare_json_share\tids_share")
         for (lab, model, pf), ss in sorted(groups.items(), key=lambda k: tuple(map(str, k[0]))):

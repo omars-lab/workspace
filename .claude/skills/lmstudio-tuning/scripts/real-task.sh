@@ -19,7 +19,7 @@
 # are scored by checks passed out of the total, so they tell strong models apart; the three short ones
 # only measure speed. TASK_TIMEOUT_S (default 900) ends a model that loops; what it wrote is still scored.
 #   scripts/real-task.sh --test      every hidden check must pass on its own reference solution (hidden/solution)
-# Appends one JSON line to records/bench-log.jsonl.
+# Appends one JSON line to records/bench-log.jsonl (BENCH_LOG=<file> writes it elsewhere).
 set -euo pipefail
 if [ "${1:-}" = "--test" ]; then
   P="$(cd "$(dirname "$0")/../prompts" && pwd)"; bad=0
@@ -35,30 +35,37 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; TASK="${REALTASK:-invoice}"; case "$TASK"
 [ -d "$SRC" ] || { echo "ev=error msg=\"no task folder $SRC; REALTASK must be invoice, csvreport, schedule, hard-gitignore, hard-cron or hard-stock\"" >&2; exit 2; }
 TEST="$(cd "$SRC" && ls tests/test_*.py)"
 [ "$(echo "$TEST" | wc -l | tr -d " ")" = 1 ] || { echo "ev=error msg=\"$SRC must have exactly one tests/test_*.py\"" >&2; exit 2; }
-LOG="$HERE/../records/bench-log.jsonl"
+LOG="${BENCH_LOG:-$HERE/../records/bench-log.jsonl}"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 cp -R "$SRC/." "$WORK/"; rm -rf "$WORK/hidden"
 ASK="Make the tests pass: python3 $TEST. Do not edit the tests."
 [ -d "$SRC/hidden" ] && ASK="Read README.md, then do what it asks. Run python3 $TEST to check the basics, but follow every rule in README.md: the work is graded on all of them. Do not edit the tests."
-LIMIT=(perl -e 'alarm shift; exec @ARGV or die "exec: $!"' "${TASK_TIMEOUT_S:-900}")
+# its own process group, so the limit also ends what the command started (ccr runs Claude as a child)
+LIMIT=(perl -e '$t = shift; $p = fork // die; if (!$p) { setpgrp(0, 0); exec @ARGV or die "exec: $!" }
+  $end = sub { kill "TERM", -$p; sleep 2; kill "KILL", -$p; waitpid $p, 0; exit 142 };
+  $SIG{$_} = $end for qw(ALRM INT TERM HUP); alarm $t; waitpid $p, 0; exit($? & 127 ? 128 + ($? & 127) : $? >> 8)' "${TASK_TIMEOUT_S:-900}")
+# Stock Claude Code: none of the user's own settings. --safe-mode keeps some of them, and an advisorModel there let
+# Fable help Haiku (2027-01-02). The pinned-model variables come from the same settings.
+STOCK=(env -u CLAUDE_EFFORT -u CLAUDE_CODE_EFFORT_LEVEL -u ANTHROPIC_MODEL -u ANTHROPIC_SMALL_FAST_MODEL -u ANTHROPIC_DEFAULT_OPUS_MODEL -u ANTHROPIC_DEFAULT_SONNET_MODEL -u ANTHROPIC_DEFAULT_HAIKU_MODEL -u ANTHROPIC_DEFAULT_FABLE_MODEL)
 FLAGS=(-p --permission-mode acceptEdits --allowedTools "Read" "Edit" "Write" "Bash(python3 $TEST)"
        --output-format json --no-session-persistence)
 NODE22="$(ls -d "$HOME"/.nvm/versions/node/v22* 2>/dev/null | tail -1)/bin"
 start=$(date +%s)
 case "$MODE" in
-  claude) (cd "$WORK" && env -u CLAUDE_EFFORT "${LIMIT[@]}" claude --safe-mode --model "$MODEL" ${BENCH_EFFORT:+--effort "$BENCH_EFFORT"} "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
+  claude) (cd "$WORK" && "${STOCK[@]}" "${LIMIT[@]}" claude --safe-mode --setting-sources project --model "$MODEL" ${BENCH_EFFORT:+--effort "$BENCH_EFFORT"} "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
       || echo "ev=claude_exit code=$? msg=\"Claude Code exited non-zero; recorded as is_error\"" >&2 ;;
   studio)
     curl -s -m 3 http://127.0.0.1:3457/health >/dev/null || { echo "ev=error msg=\"CCR gateway down; run: PATH=$NODE22:\$PATH ccr start --no-open\"" >&2; exit 2; }
-    (cd "$WORK" && env -u CLAUDE_EFFORT PATH="$NODE22:$PATH" "${LIMIT[@]}" ccr default-claude-code cli -- --model "$MODEL" "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
+    (cd "$WORK" && env -u CLAUDE_EFFORT ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" \
+       ANTHROPIC_DEFAULT_FABLE_MODEL="$MODEL" ANTHROPIC_SMALL_FAST_MODEL="$MODEL" PATH="$NODE22:$PATH" "${LIMIT[@]}" ccr default-claude-code cli -- --setting-sources project --model "$MODEL" "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
       || echo "ev=claude_exit code=$? msg=\"Claude Code exited non-zero; recorded as is_error\"" >&2 ;;
   direct)
     [ -n "$BASE" ] || { echo "ev=error msg=\"direct needs a base URL as the third argument\"" >&2; exit 2; }
     curl -s -m 5 -o /dev/null "$BASE/v1/models" || { echo "ev=error msg=\"no server at $BASE\"" >&2; exit 2; }
-    (cd "$WORK" && env -u CLAUDE_EFFORT -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="$BASE" ANTHROPIC_AUTH_TOKEN="${BENCH_API_KEY:-local}" \
-       ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" \
+    (cd "$WORK" && "${STOCK[@]}" -u ANTHROPIC_API_KEY ANTHROPIC_BASE_URL="$BASE" ANTHROPIC_AUTH_TOKEN="${BENCH_API_KEY:-local}" \
+       ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" ANTHROPIC_DEFAULT_FABLE_MODEL="$MODEL" \
        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
-       "${LIMIT[@]}" claude --safe-mode --model "$MODEL" ${BENCH_EFFORT:+--effort "$BENCH_EFFORT"} "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
+       "${LIMIT[@]}" claude --safe-mode --setting-sources project --model "$MODEL" ${BENCH_EFFORT:+--effort "$BENCH_EFFORT"} "${FLAGS[@]}" "$ASK" </dev/null >"$WORK/.out.json") \
       || echo "ev=claude_exit code=$? msg=\"Claude Code exited non-zero; recorded as is_error\"" >&2 ;;
   *) echo "ev=error msg=\"mode must be claude, studio or direct\"" >&2; exit 2 ;;
 esac
@@ -69,7 +76,9 @@ checks=""
 if [ -d "$SRC/hidden" ]; then
   got="$(cd "$WORK" && PYTHONDONTWRITEBYTECODE=1 perl -e 'alarm 120; exec @ARGV' python3 "$SRC/hidden/check.py" 2>&1 || true)"
   echo "$got" | grep -v '^CHECKS' >&2 || true
-  checks="$(echo "$got" | sed -n 's/^CHECKS //p' | tail -1)"; [ -n "$checks" ] || { echo "ev=error msg=\"the hidden checks did not finish; recorded as none passed\"" >&2; checks="0/0"; }
+  checks="$(echo "$got" | sed -n 's/^CHECKS //p' | tail -1)"; [ -n "$checks" ] || { echo "ev=error msg=\"the hidden checks did not finish; recorded as none passed\"" >&2
+    S2="$(mktemp -d)"; cp -R "$SRC/." "$S2/"; cp -R "$SRC/hidden/solution/." "$S2/"      # the real total, from the reference solution
+    checks="0/$(cd "$S2" && PYTHONDONTWRITEBYTECODE=1 python3 "$SRC/hidden/check.py" | sed -n 's|^CHECKS .*/||p' | tail -1)"; rm -rf "$S2"; }
   [ "${checks%/*}" = "${checks#*/}" ] && [ "$checks" != "0/0" ] || passed=no
 fi
 python3 - "$WORK/.out.json" "$MODE" "$MODEL" "$passed" "$untouched" "$wall" "$LOG" "$BASE" "${BENCH_LABEL:-}" "$TASK" "$checks" <<'PY'

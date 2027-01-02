@@ -293,7 +293,7 @@ Every round ends here, also one that changes nothing.
 | `real-task.sh` | one real coding task in a fresh copy of `prompts/realtask-<task>/` (`REALTASK=invoice` one-file bug, the default; `csvreport` bugs across two files; `schedule` a missing function; `hard-gitignore`, `hard-cron`, `hard-stock` scored by hidden checks), on stock Claude, the local model via CCR, or Claude Code straight at a server's `/v1/messages`; reports passed, tests untouched, turns, wall s (a failed run is recorded, not dropped) | the real-task step in section 6; checking a server works with Claude Code; `--test` proves the hidden checks against a reference solution | `scripts/real-task.sh claude sonnet` / `scripts/real-task.sh studio <key>` / `BENCH_EFFORT=low scripts/real-task.sh direct <model> http://192.168.1.131:8089` |
 | `compare-setup.sh` | one setup (server + model) measured the same way: writing speed, a ~40K-token prompt read fresh and again with a new question, four requests at once | comparing servers (LM Studio vs llama-server vs ...) or engines | `scripts/compare-setup.sh <base-url> <model> <label> <long-prompt.md>` |
 | `prepare-candidate.sh` | downloads a model to the Studio with a disk check and a size check of every file, or installs an oMLX version beside the old ones; nothing running is touched | before a window | `scripts/prepare-candidate.sh model <org/repo> [--dry-run]` / `scripts/prepare-candidate.sh omlx 0.8.9` |
-| `test-window.py` | a whole A/B round from `windows/<date>.json`: pause, serve each setup alone, check it answers and calls tools, speed, quality, harder tasks, put everything back | the test window, **with Omar's go** | `scripts/test-window.py windows/<date>.json --plan`, then `--long <prompt.md> [--only ID] [--runs 3]` |
+| `test-window.py` | a whole A/B round from `windows/<date>.json`: pause, serve each setup alone, check it answers and calls tools, speed, quality, harder tasks, put everything back | the test window, **with Omar's go** | `scripts/test-window.py windows/<date>.json --plan`, then without `--plan` (`[--only ID] [--runs 3]`); `--test` |
 | `run-dir.sh` | makes one folder per run for saved answers, outside git: iCloud `CloudDesktop/data/tuning/<UTC time>-<label>/` (or `TUNING_DATA`); summaries in `bench-log.jsonl` name it as `out_dir` | the other scripts call it; source it to save answers from `bench.sh` | `BENCH_OUT="$(. scripts/run-dir.sh; tuning_run_dir <label>)" scripts/bench.sh …` |
 | `self-check.py` | what has gone stale: Studio versions against `studio-baseline.json`, files the three skills name, memory notes (dead links, past `review_by`, open with no date), age of the shortlist and the decision | first and last in every round (sections 1 and 7) | `scripts/self-check.py [--update] [--no-studio]`; `--test` |
 | `score-extraction.py` | scores saved kg-extract answers against `prompts/keys-rules.json` (the machine form of `keys.md`): facts found, made-up facts, bare JSON, ids; `--by-label` gives means per run; `--log` adds them to `bench-log.jsonl`, which the benchmark page reads | comparing quality across setups or models without scoring by eye; `--test` checks the scorer | `scripts/score-extraction.py "$TUNING_DATA"/*/*.json --by-label` |
@@ -302,8 +302,9 @@ Every round ends here, also one that changes nothing.
 
 ## Gotchas collected so far
 
-- **Claude aliases lag (Jan 2027):** `opus` still gave Opus 5.5 after 5.6 came out. Read `model_used` in the
-  log; for a named version pass the full id (`claude-opus-5-6`).
+- **The user's own Claude Code settings leak into "stock Claude" (Jan 2027):** `--safe-mode` keeps the advisor model,
+  the effort and pinned model names, so Fable helped Haiku on a task and `opus` meant 5.5. `real-task.sh` and
+  `claude-ref.sh` now skip user settings. Read `model_used` in the log: more than one model means no fair reference.
 - **Thinking off costs a lot on agent work (boards, Jan 2027, not yet our own test):** Qwen4 scored 0.5% on
   Terminal-Bench 4.1 with thinking off, 11.6% at low, 21.7% at its highest level. Our router turns it off.
 
