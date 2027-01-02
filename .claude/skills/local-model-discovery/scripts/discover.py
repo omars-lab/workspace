@@ -24,7 +24,8 @@ from datetime import datetime, timedelta, timezone
 VENDORS = ["Qwen", "google", "mistralai", "meta-llama", "meta-models", "deepseek-ai", "openai", "zai-org",
            "moonshotai", "microsoft", "nvidia", "ibm-granite", "allenai", "LiquidAI", "baidu",
            "tencent", "MiniMaxAI", "XiaomiMiMo", "inclusionAI", "ByteDance-Seed", "stepfun-ai",
-           "thinkingmachines", "openbmb", "arcee-ai", "Agnes-AI", "CohereLabs"]
+           "thinkingmachines", "openbmb", "arcee-ai", "Agnes-AI", "CohereLabs",
+           "RecursiveSI", "Nanbeige", "ornith-ai", "Aleph-Alpha", "KRAFTON"]
 CONVERTERS = ["lmstudio-community", "ggml-org", "mlx-community", "unsloth"]
 TEXT_TAGS = {"text-generation", "image-text-to-text", "any-to-any", None}
 # Quantized copies, non-chat models, and domain models (medical, GUI agents, shopping...) that cannot
